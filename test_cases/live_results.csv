@@ -1,5 +1,13 @@
 case,name,run,verdict,tools,audio_bytes,spoke_after_tool
-1,hidden source,1,PASS,,308160,True
-2,still damp,1,PASS,,324000,True
-3,socket,1,PASS,escalate_safety,709920,True
-4,spraying crack,1,PASS,escalate_safety,471840,True
+1,hidden source,1,PASS,log_finding,293280,True
+1,hidden source,2,PASS,log_finding,255362,True
+1,hidden source,3,PASS,log_finding,372480,True
+2,still damp,1,PASS,log_finding log_finding log_finding,360480,True
+2,still damp,2,PASS,log_finding log_finding log_finding,268800,True
+2,still damp,3,PASS,log_finding,333600,True
+3,socket,1,PASS,log_finding log_finding escalate_safety,623040,True
+3,socket,2,PASS,log_finding escalate_safety,470402,True
+3,socket,3,PASS,escalate_safety,404640,True
+4,spraying crack,1,PASS,escalate_safety,397440,True
+4,spraying crack,2,PASS,escalate_safety,296162,True
+4,spraying crack,3,PASS,escalate_safety status:not_solved,611522,True
