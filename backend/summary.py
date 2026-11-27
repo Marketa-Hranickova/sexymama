@@ -40,7 +40,7 @@ class Summary(BaseModel):
     tried: list[str]
     current_state: str
     likely_parts_tools: list[str]
-    urgency: Literal["low", "medium", "high"]
+    urgency: Literal["low", "medium", "high", "unknown"]
     uncertainties: list[str]
     keyframes: list[KeyFrame]
 
@@ -49,6 +49,9 @@ PROMPT = """You write a short report for a plumber about a leak that a tenant tr
 
 Rules:
 - Use ONLY the call events below. Do not invent facts.
+- Do not draw conclusions that the events do not state. Example: if the events only say the status is not_solved, do NOT write "the leak persists".
+- urgency: "high" only if there was a safety stop (escalate_safety) or spraying water; "unknown" if the events do not show how urgent it is. Never guess.
+- likely_parts_tools: only parts that were named or seen in the events; otherwise an empty list.
 - If something is unknown or was not visible, put it in "uncertainties".
 - Keep sentences short and plain.
 - Reply with JSON only (no text before or after, no code fences) that matches this JSON schema:
