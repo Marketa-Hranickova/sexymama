@@ -75,6 +75,31 @@ def health():
     return {"ok": True, "has_key": bool(os.getenv("GEMINI_API_KEY"))}
 
 
+def _function_declarations(tools: list) -> list:
+    """Turn contract/tools.json (simple format) into Gemini function declarations.
+
+    "low|medium|high" becomes a string with an enum; "string" stays a string.
+    """
+    declarations = []
+    for tool in tools:
+        properties = {}
+        for name, kind in tool["parameters"].items():
+            if "|" in kind:
+                properties[name] = {"type": "STRING", "enum": kind.split("|")}
+            else:
+                properties[name] = {"type": "STRING"}
+        declarations.append({
+            "name": tool["name"],
+            "description": tool["description"],
+            "parameters": {
+                "type": "OBJECT",
+                "properties": properties,
+                "required": list(properties),
+            },
+        })
+    return declarations
+
+
 @app.get("/config")
 def config():
     """Everything the call screen needs to start a Live session (except the token)."""
@@ -85,7 +110,8 @@ def config():
     return {
         "live_model": os.getenv("GEMINI_LIVE_MODEL", "gemini-3.8-live"),
         "system_prompt": system_prompt,
-        "tools": tools,
+        "tools": tools,  # simple format from contract/tools.json
+        "function_declarations": _function_declarations(tools),  # use this one in the Live config
     }
 
 
@@ -97,6 +123,10 @@ def token():
     The browser must connect to that same model name, with api_version v1beta.
     """
     live_model = os.getenv("GEMINI_LIVE_MODEL", "gemini-3.8-live")
+    with open(PROMPT_FILE, encoding="utf-8") as f:
+        system_prompt = f.read()
+    with open(TOOLS_FILE, encoding="utf-8") as f:
+        tools = json.load(f)
     token_api_version = os.getenv("GEMINI_TOKEN_API_VERSION")  # optional, e.g. v1alpha
 
     client_args = {"api_key": os.getenv("GEMINI_API_KEY")}
@@ -116,6 +146,10 @@ def token():
                     "config": {
                         "session_resumption": {},
                         "response_modalities": ["AUDIO"],
+                        # Locked into the token, so the browser cannot change them
+                        # and they are not dropped when the session opens.
+                        "system_instruction": system_prompt,
+                        "tools": [{"function_declarations": _function_declarations(tools)}],
                     },
                 },
             }

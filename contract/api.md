@@ -24,3 +24,25 @@ Interactive list of all endpoints: http://127.0.0.1:8000/docs
 Notes
 - Unknown model name or API version for the token: ask B. The docs disagree, so both are settings in `.env` (`GEMINI_LIVE_MODEL`, `GEMINI_TOKEN_API_VERSION`).
 - Stored data lives in `backend/data/` and is not in git.
+
+## How the AI's tool calls map to our endpoints (A: your job on the call screen)
+Use `function_declarations` from `GET /config` as the tools in the Live session config.
+When the model sends a tool call, call our endpoint, then send a tool response back to the model (empty success is fine) so it continues.
+
+| Tool call from the AI | Our endpoint | Note |
+|---|---|---|
+| `log_finding(what, where, confidence)` | `POST /case/{id}/finding` | same fields |
+| `capture_keyframe(caption)` | `POST /case/{id}/keyframe` | the browser adds `image_base64` = the current camera frame as JPEG |
+| `set_status(status)` | `POST /case/{id}/status` | the AI's suggestion only |
+| `escalate_safety(reason)` | `POST /case/{id}/safety` | AND show the emergency screen, stop the repair guidance |
+
+Not an AI tool, but needed:
+- At the end of the call, show buttons "Solved / Not solved / Not sure" -> `POST /case/{id}/decision`. That tap is the final status.
+- Then `POST /case/{id}/summary` and show the report page from `GET /case/{id}/report`.
+
+## IMPORTANT (tested 27 Nov): prompt and tools are locked into the token
+- `POST /token` already contains the system prompt and the 4 tools. The browser only connects with `token` + `model` from that answer.
+- Do NOT rely on sending system_instruction or tools from the browser: in our test they were ignored when the token had a locked config.
+- You still must handle tool calls: call our endpoint, then send a tool response back ("ok"), and KEEP listening - the AI speaks after the tool response.
+- Tested with `backend/live_test_tools.py`: socket case -> `escalate_safety` was called.
+- To change the prompt: edit `backend/prompts/system_prompt.md`; new tokens use it automatically.
