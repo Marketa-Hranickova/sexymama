@@ -1,0 +1,32 @@
+[
+  {
+    "name": "log_finding",
+    "description": "Record one observation about the problem",
+    "parameters": {
+      "what": "string",
+      "where": "string",
+      "confidence": "low|medium|high"
+    }
+  },
+  {
+    "name": "capture_keyframe",
+    "description": "Save the current camera frame with a short caption",
+    "parameters": {
+      "caption": "string"
+    }
+  },
+  {
+    "name": "set_status",
+    "description": "Update the case status",
+    "parameters": {
+      "status": "in_progress|solved|not_solved|unsure"
+    }
+  },
+  {
+    "name": "escalate_safety",
+    "description": "Stop guidance and show the emergency screen",
+    "parameters": {
+      "reason": "string"
+    }
+  }
+]

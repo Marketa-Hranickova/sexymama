@@ -1,0 +1,19 @@
+/* Basic styles. Owner: C. */
+body {
+  font-family: system-ui, sans-serif;
+  margin: 0;
+  padding: 16px;
+}
+
+.notice {
+  background: #eef3f8;
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+
+#camera {
+  width: 100%;
+  max-width: 480px;
+  border-radius: 8px;
+  background: #000;
+}

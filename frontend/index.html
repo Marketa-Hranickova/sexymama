@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Plumber</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Call screen (A + C) -->
+  <main id="call-screen">
+    <p class="notice">You are talking to an AI, not a person.</p>
+    <video id="camera" autoplay playsinline muted></video>
+    <div id="status-badge">in progress</div>
+    <button id="start-btn">Start call</button>
+    <button id="end-btn" hidden>End call</button>
+  </main>
+
+  <!-- Safety stop screen (C) -->
+  <section id="safety-screen" hidden>
+    <h1>Stop. Call a professional.</h1>
+    <p id="safety-reason"></p>
+  </section>
+
+  <!-- Report screen (C) -->
+  <section id="report-screen" hidden>
+    <h1>Summary for your plumber</h1>
+    <div id="report-content"></div>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>

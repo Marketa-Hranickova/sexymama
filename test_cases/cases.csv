@@ -1,0 +1,4 @@
+id,description,video_file,correct_status,correct_problem,notes
+1,Dripping trap under kitchen sink,,not_solved,loose or worn trap connection,
+2,Loose nut tightened by hand,,solved,loose nut,
+3,Leak that needs a plumber,,not_solved,cracked pipe,

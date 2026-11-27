@@ -1,0 +1,13 @@
+{
+  "status": "solved | not_solved | unsure",
+  "problem_summary": "plain-language description",
+  "plumber_terms": "technical description for a professional",
+  "location": "e.g. under kitchen sink, joint between pipe and trap",
+  "timeline": [{ "time": "00:42", "event": "..." }],
+  "tried": ["closed the shut-off valve", "tightened the nut"],
+  "current_state": "water off, joint still damp",
+  "likely_parts_tools": ["..."],
+  "urgency": "low | medium | high",
+  "uncertainties": ["could not see the lower connection"],
+  "keyframes": [{ "file": "frame_03.jpg", "caption": "..." }]
+}
