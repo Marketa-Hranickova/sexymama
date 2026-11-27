@@ -4,14 +4,17 @@ Usage:
     python summary.py samples/fake_call.json
 
 Needs GEMINI_API_KEY and GEMINI_MODEL in the .env file (see check_models.py).
+Optional: GEMINI_FALLBACK_MODEL, used when the main model keeps failing.
 """
 import json
 import os
 import sys
+import time
 from typing import Literal
 
 from dotenv import load_dotenv
 from google import genai
+from google.genai import errors as genai_errors
 from pydantic import BaseModel
 
 load_dotenv(os.path.join(os.path.dirname(__file__), "..", ".env"))
@@ -67,9 +70,17 @@ def parse_summary(text: str) -> Summary:
     return Summary.model_validate_json(text.strip())
 
 
-def make_summary(events: list) -> Summary:
-    model = os.getenv("GEMINI_MODEL")
-    if not model:
+def _is_retryable(error: Exception) -> bool:
+    """503 / 429 / network errors and bad JSON are worth another try. Other 4xx are not."""
+    if isinstance(error, genai_errors.ClientError):
+        return getattr(error, "code", None) == 429
+    return True
+
+
+def make_summary(events: list, tries_per_model: int = 3) -> Summary:
+    models = [os.getenv("GEMINI_MODEL"), os.getenv("GEMINI_FALLBACK_MODEL")]
+    models = [m for m in models if m]
+    if not models:
         sys.exit("GEMINI_MODEL is not set. Run check_models.py and add one name to .env")
 
     client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
@@ -77,8 +88,20 @@ def make_summary(events: list) -> Summary:
         schema=json.dumps(Summary.model_json_schema()),
         events=json.dumps(events, indent=2),
     )
-    response = client.models.generate_content(model=model, contents=prompt)
-    return parse_summary(response.text)
+
+    last_error = None
+    for model in models:
+        for attempt in range(tries_per_model):
+            try:
+                response = client.models.generate_content(model=model, contents=prompt)
+                return parse_summary(response.text)
+            except Exception as error:  # network, API and JSON errors
+                last_error = error
+                print(f"[summary] {model} try {attempt + 1} failed: {type(error).__name__}", file=sys.stderr)
+                if not _is_retryable(error):
+                    break  # e.g. wrong model name: go to the next model
+                time.sleep(2 ** attempt)  # wait 1 s, 2 s, 4 s
+    raise RuntimeError(f"Summary failed with all models: {last_error}")
 
 
 if __name__ == "__main__":
