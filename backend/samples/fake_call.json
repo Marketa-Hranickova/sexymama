@@ -1,0 +1,10 @@
+[
+  {"time": "00:05", "type": "log_finding", "what": "Water dripping from the trap under the kitchen sink", "where": "joint between pipe and trap", "confidence": "high"},
+  {"time": "00:20", "type": "capture_keyframe", "file": "frame_01.jpg", "caption": "Drip at the trap joint"},
+  {"time": "00:45", "type": "user_action", "what": "Closed the shut-off valve under the sink"},
+  {"time": "01:30", "type": "user_action", "what": "Tightened the slip nut by hand"},
+  {"time": "02:10", "type": "log_finding", "what": "Joint still slightly damp after tightening", "where": "joint between pipe and trap", "confidence": "medium"},
+  {"time": "02:20", "type": "capture_keyframe", "file": "frame_02.jpg", "caption": "Damp joint after tightening"},
+  {"time": "02:40", "type": "log_finding", "what": "Could not see the lower connection behind the trap", "where": "behind the trap", "confidence": "low"},
+  {"time": "03:00", "type": "set_status", "status": "not_solved"}
+]
