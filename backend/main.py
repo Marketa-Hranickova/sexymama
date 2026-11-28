@@ -10,6 +10,7 @@ import datetime
 import json
 import os
 import re
+import threading
 import time
 import uuid
 
@@ -72,6 +73,10 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], all
 
 # ---------- small helpers ----------
 
+# Tool calls can arrive at the same time (A's engine runs them in parallel, plus the camera check).
+# Every change to a case.json happens inside this lock, so no change gets lost.
+CASE_LOCK = threading.RLock()
+
 def _case_dir(case_id: str) -> str:
     if not re.fullmatch(r"[a-f0-9-]{8,36}", case_id):
         raise HTTPException(400, "Bad case id")
@@ -94,12 +99,13 @@ def _save(case: dict) -> None:
 
 def _add_event(case_id: str, event: dict) -> dict:
     """Append one event with the time since the case started, as mm:ss."""
-    case = _load(case_id)
-    seconds = int(time.time() - case["started_at"])
-    event = {"time": f"{seconds // 60:02d}:{seconds % 60:02d}", **event}
-    case["events"].append(event)
-    _save(case)
-    return event
+    with CASE_LOCK:
+        case = _load(case_id)
+        seconds = int(time.time() - case["started_at"])
+        event = {"time": f"{seconds // 60:02d}:{seconds % 60:02d}", **event}
+        case["events"].append(event)
+        _save(case)
+        return event
 
 
 # ---------- health and config ----------
@@ -240,17 +246,18 @@ class Keyframe(BaseModel):
 
 @app.post("/case/{case_id}/keyframe")
 def add_keyframe(case_id: str, body: Keyframe):
-    case = _load(case_id)
-    count = sum(1 for e in case["events"] if e["type"] == "capture_keyframe") + 1
-    filename = f"frame_{count:02d}.jpg"
-    raw = body.image_base64.split(",", 1)[-1]
-    try:
-        image = base64.b64decode(raw, validate=True)
-    except Exception:
-        raise HTTPException(400, "image_base64 is not valid base64")
-    with open(os.path.join(_case_dir(case_id), filename), "wb") as f:
-        f.write(image)
-    return _add_event(case_id, {"type": "capture_keyframe", "file": filename, "caption": body.caption})
+    with CASE_LOCK:
+        case = _load(case_id)
+        count = sum(1 for e in case["events"] if e["type"] == "capture_keyframe") + 1
+        filename = f"frame_{count:02d}.jpg"
+        raw = body.image_base64.split(",", 1)[-1]
+        try:
+            image = base64.b64decode(raw, validate=True)
+        except Exception:
+            raise HTTPException(400, "image_base64 is not valid base64")
+        with open(os.path.join(_case_dir(case_id), filename), "wb") as f:
+            f.write(image)
+        return _add_event(case_id, {"type": "capture_keyframe", "file": filename, "caption": body.caption})
 
 
 class Status(BaseModel):
@@ -260,11 +267,12 @@ class Status(BaseModel):
 @app.post("/case/{case_id}/status")
 def set_ai_status(case_id: str, body: Status):
     """The AI's set_status tool call."""
-    event = _add_event(case_id, {"type": "set_status", "status": body.status})
-    case = _load(case_id)
-    case["ai_status"] = body.status
-    _save(case)
-    return event
+    with CASE_LOCK:
+        event = _add_event(case_id, {"type": "set_status", "status": body.status})
+        case = _load(case_id)
+        case["ai_status"] = body.status
+        _save(case)
+        return event
 
 
 class Safety(BaseModel):
@@ -283,11 +291,12 @@ class Decision(BaseModel):
 @app.post("/case/{case_id}/decision")
 def user_decision(case_id: str, body: Decision):
     """The user's own final answer (buttons at the end of the call). This is the verified 'Done'."""
-    event = _add_event(case_id, {"type": "user_decision", "status": body.status})
-    case = _load(case_id)
-    case["user_status"] = body.status
-    _save(case)
-    return event
+    with CASE_LOCK:
+        event = _add_event(case_id, {"type": "user_decision", "status": body.status})
+        case = _load(case_id)
+        case["user_status"] = body.status
+        _save(case)
+        return event
 
 
 @app.post("/case/{case_id}/summary")
@@ -356,10 +365,11 @@ def root():
 # They reuse the same case storage. A's session_id is used as the case id.
 
 def _ensure_case(case_id: str) -> None:
-    if not os.path.exists(os.path.join(_case_dir(case_id), "case.json")):
-        os.makedirs(_case_dir(case_id), exist_ok=True)
-        _save({"case_id": case_id, "started_at": time.time(), "events": [],
-               "ai_status": "in_progress", "user_status": None, "summary": None})
+    with CASE_LOCK:
+        if not os.path.exists(os.path.join(_case_dir(case_id), "case.json")):
+            os.makedirs(_case_dir(case_id), exist_ok=True)
+            _save({"case_id": case_id, "started_at": time.time(), "events": [],
+                   "ai_status": "in_progress", "user_status": None, "summary": None})
 
 
 @app.post("/api/token")
@@ -449,31 +459,76 @@ class ApiSummary(BaseModel):
     transcript: list[TranscriptLine] = []
 
 
+
+def _basic_summary(case: dict, events: list) -> dict:
+    """Summary WITHOUT AI, from the recorded data only. Used when Gemini fails (quota, server error),
+    so the report always works. Same fields as summary.Summary."""
+    findings = [e for e in events if e.get("type") == "log_finding"]
+    # Findings about water first (EN + DE), so "the problem" is not a greeting
+    water_words = ("leak", "drip", "wet", "damp", "water", "tropf", "nass", "feucht", "wasser", "undicht")
+    findings.sort(key=lambda e: not any(w in e.get("what", "").lower() for w in water_words))
+    actions = [e for e in events if e.get("type") == "user_action"]
+    safety = [e for e in events if e.get("type") == "escalate_safety"]
+    user_words = [e.get("text", "") for e in events if e.get("type") == "user_said" and e.get("text")]
+    timeline = []
+    for e in events:
+        t = e.get("type")
+        text = {"log_finding": lambda: f"Finding: {e.get('what', '')}",
+                "user_action": lambda: f"Tenant did: {e.get('what', '')}",
+                "capture_keyframe": lambda: f"Photo: {e.get('caption', '')}",
+                "escalate_safety": lambda: f"Safety stop: {e.get('reason', '')}",
+                "user_decision": lambda: f"Tenant decided: {e.get('status', '')}"}.get(t)
+        if text:
+            timeline.append({"time": e.get("time", ""), "event": text()})
+    return {
+        "status": case.get("user_status") or "unsure",
+        "problem_summary": findings[0]["what"] if findings else (user_words[0][:200] if user_words else "Not recorded."),
+        "plumber_terms": "",
+        "location": findings[0].get("where", "") if findings else "",
+        "timeline": timeline,
+        "tried": [a.get("what", "") for a in actions],
+        "current_state": "See the timeline and the tenant's decision.",
+        "likely_parts_tools": [],
+        "urgency": "high" if safety else "unknown",
+        "uncertainties": ["The AI summary could not be created (service unavailable). This is a basic summary of the recorded data only."],
+        "keyframes": [{"file": e["file"], "caption": e.get("caption", "")} for e in events if e.get("type") == "capture_keyframe" and e.get("file")],
+        "basic": True,
+    }
+
+
 @app.post("/api/summary")
 def api_summary(body: ApiSummary):
     """End of call: store the transcript, then build the summary from tool events + transcript."""
     case_id = body.session_id
     _ensure_case(case_id)
-    case = _load(case_id)
-    case["transcript"] = [line.model_dump() for line in body.transcript]
-    _save(case)
+    with CASE_LOCK:
+        case = _load(case_id)
+        case["transcript"] = [line.model_dump() for line in body.transcript]
+        _save(case)
     # The summary model gets the transcript as extra events (marked as spoken words, not checked facts).
     events = list(case["events"]) + [
         {"type": "user_said" if line.speaker == "user" else "ai_said", "text": line.text.strip()}
         for line in body.transcript if line.text.strip()
     ]
-    if not events:
-        raise HTTPException(400, "No events and no transcript")
+    summary_error = None
     try:
+        if not events:
+            raise ValueError("nothing was recorded in this call")
         data = make_summary(events).model_dump()
     except Exception as error:
-        raise HTTPException(502, f"Summary failed: {error}")
+        # Gemini failed (quota, overload...): keep the reason and fall back to a basic summary without AI
+        summary_error = f"{type(error).__name__}: {str(error)[:300]}"
+        print(f"[summary] AI summary failed for {case_id}: {summary_error}")
+        data = _basic_summary(case, events)
     # Only the user's own tap decides the status. Without it, the honest answer is "unsure".
     data["status"] = case["user_status"] or "unsure"
-    case = _load(case_id)
-    case["summary"] = data
-    _save(case)
-    return {"case_id": case_id, "summary": data, "report_url": f"/case/{case_id}/report"}
+    with CASE_LOCK:
+        case = _load(case_id)
+        case["summary"] = data
+        case["summary_error"] = summary_error
+        _save(case)
+    return {"case_id": case_id, "summary": data, "report_url": f"/case/{case_id}/report",
+            "summary_error": summary_error}
 
 
 # ---------- safety net (independent of the AI) ----------
@@ -504,12 +559,13 @@ def api_vision_check(body: VisionCheck):
 
     case_id = body.session_id
     _ensure_case(case_id)
-    case = _load(case_id)
-    now = time.time()
-    if now - case.get("last_vision_check", 0) < VISION_MIN_SECONDS:
-        return {"level": "skipped"}
-    case["last_vision_check"] = now
-    _save(case)
+    with CASE_LOCK:
+        case = _load(case_id)
+        now = time.time()
+        if now - case.get("last_vision_check", 0) < VISION_MIN_SECONDS:
+            return {"level": "skipped"}
+        case["last_vision_check"] = now
+        _save(case)
 
     try:
         result = check_image(body.image)
@@ -518,15 +574,19 @@ def api_vision_check(body: VisionCheck):
     level = level_for(result)
 
     # Record it once per case, so it shows in the report
-    case = _load(case_id)
-    if level == "stop" and not case.get("vision_stop_logged"):
-        case["vision_stop_logged"] = True
+    with CASE_LOCK:
+        case = _load(case_id)
+        first_stop = level == "stop" and not case.get("vision_stop_logged")
+        first_caution = level == "caution" and not case.get("vision_caution_logged")
+        if first_stop:
+            case["vision_stop_logged"] = True
+        if first_caution:
+            case["vision_caution_logged"] = True
         _save(case)
+    if first_stop:
         what = "spraying water" if result.spraying_water else f"water near {result.electrics_what or 'electrics'}"
         escalate_safety(case_id, Safety(reason=f"Camera check: {what}"))
-    elif level == "caution" and not case.get("vision_caution_logged"):
-        case["vision_caution_logged"] = True
-        _save(case)
+    elif first_caution:
         add_finding(case_id, Finding(what=f"Electrics visible on camera: {result.electrics_what or 'unknown'}",
                                      where="camera view", confidence="medium"))
     return {"level": level, **result.model_dump()}

@@ -18,19 +18,35 @@ ai-plumber/
   .env.example     Copy to .env and add your key (never commit .env)
 ```
 
-## Run locally (backend)
+## Run locally
+
+The backend also serves the frontend, so there is only ONE thing to start.
 
 ```
 cd backend
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-cp ../.env.example ../.env       # then add your key
+cp ../.env.example ../.env       # then add YOUR OWN key (and GEMINI_TOKEN_API_VERSION=v1alpha)
 uvicorn main:app --reload
 ```
 
-Open frontend/index.html in a browser (or serve it with `python -m http.server` inside `frontend/`).
-Note: camera and microphone need HTTPS or localhost.
+Then open **http://127.0.0.1:8000/app/index.html**.
+
+Do NOT open `frontend/index.html` as a file and do NOT use `python -m http.server`:
+the page needs the backend (`/api/token`, `/api/tools`, ...) at the same address.
+
+## On the iPhone (HTTPS needed for camera and mic)
+
+```
+brew install cloudflared                        # once
+cloudflared tunnel --url http://localhost:8000  # keep this tab open
+caffeinate -d                                   # in another tab: keeps the Mac awake
+```
+
+Open the printed `https://....trycloudflare.com` address + `/app/index.html` in Safari.
+The address changes every time the tunnel restarts. Do not share it publicly: it uses your API key.
+Test page for camera, mic and token: `/app/camtest.html`.
 
 ## Rules
 
