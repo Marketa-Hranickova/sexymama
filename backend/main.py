@@ -46,7 +46,8 @@ def _playbook_text() -> str:
         for s in pb["steps"]:
             if s["level"] == level:
                 extra = f" ({s['own_rule']})" if s.get("own_rule") else ""
-                lines.append(f"- [{s['id']}] {s['text']}{extra}")
+                german = f" | German: {s['text_de']}" if s.get("text_de") else ""
+                lines.append(f"- [{s['id']}] {s['text']}{extra}{german}")
     lines.append("### Common problems -> which steps, in this order")
     for pr in pb["problems"]:
         order = " -> ".join(f"[{i}]" for i in pr["steps"])
@@ -148,6 +149,11 @@ def health():
     return {"ok": True, "has_key": bool(os.getenv("GEMINI_API_KEY"))}
 
 
+def _playbook_step_ids() -> list:
+    with open(PLAYBOOK_FILE, encoding="utf-8") as f:
+        return [step["id"] for step in json.load(f)["steps"]]
+
+
 def _function_declarations(tools: list) -> list:
     """Turn contract/tools.json (simple format) into Gemini function declarations.
 
@@ -157,7 +163,9 @@ def _function_declarations(tools: list) -> list:
     for tool in tools:
         properties = {}
         for name, kind in tool["parameters"].items():
-            if "|" in kind:
+            if kind == "playbook_step":  # the step IDs come from playbook.json, so the AI can only pick a checked step
+                properties[name] = {"type": "STRING", "enum": _playbook_step_ids()}
+            elif "|" in kind:
                 properties[name] = {"type": "STRING", "enum": kind.split("|")}
             else:
                 properties[name] = {"type": "STRING"}
@@ -543,6 +551,15 @@ def api_tool(body: ToolCall):
             set_ai_status(case_id, Status(status=status))
     elif body.name == "escalate_safety":
         escalate_safety(case_id, Safety(reason=a.get("reason", "")))
+    elif body.name == "show_step":
+        with open(PLAYBOOK_FILE, encoding="utf-8") as f:
+            steps = {st["id"]: st for st in json.load(f)["steps"]}
+        step = steps.get(a.get("step_id", ""))
+        if not step:
+            return {"result": "Unknown step. Only give steps from the checked list."}
+        _add_event(case_id, {"type": "step_shown", "step_id": step["id"], "text": step["text"]})
+        return {"result": "Card shown. If you already said this step, do NOT say it again; just wait for the user. "
+                          "Otherwise say it once, briefly. Never mention the card, the tool or the step ID."}
     else:
         return {"result": f"unknown tool {body.name}"}
     if body.name in ("log_finding", "capture_keyframe"):

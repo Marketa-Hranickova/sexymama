@@ -1,388 +1,401 @@
 {
- "_about": "Closed playbook (owner: B). The ONLY repair steps the AI may give. main.py builds the prompt section from this file. Every step lists its sources. 'own_rule' = our own conservative addition, not from a source. reviewed_by stays empty until a plumber has checked the step.",
- "sources": {
-  "ifixit_ptrap": {
-   "title": "iFixit: How to Clean a PVC P-Trap",
-   "url": "https://www.ifixit.com/Guide/How+to+Clean+a+PVC+P-Trap/146778",
-   "license": "CC BY-NC-SA 3.0"
+  "_about": "Closed playbook (owner: B). The ONLY repair steps the AI may give. main.py builds the prompt section from this file. Every step lists its sources. 'own_rule' = our own conservative addition, not from a source. reviewed_by stays empty until a plumber has checked the step.",
+  "sources": {
+    "ifixit_ptrap": {
+      "title": "iFixit: How to Clean a PVC P-Trap",
+      "url": "https://www.ifixit.com/Guide/How+to+Clean+a+PVC+P-Trap/146778",
+      "license": "CC BY-NC-SA 3.0"
+    },
+    "ifixit_unclog": {
+      "title": "iFixit: How to Unclog a Sink",
+      "url": "https://www.ifixit.com/Guide/How+to+Unclog+a+Sink/50512",
+      "license": "CC BY-NC-SA 3.0"
+    },
+    "ifixit_aerator": {
+      "title": "iFixit: How to Clean a Kitchen Aerator",
+      "url": "https://www.ifixit.com/Guide/How+to+Clean+a+Kitchen+Aerator/103892",
+      "license": "CC BY-NC-SA 3.0"
+    },
+    "hometips_trap": {
+      "title": "HomeTips: Sink drain trap leaks",
+      "url": "https://www.hometips.com/repair-fix/sink-drain-trap-leaks.html"
+    },
+    "hometips_trap2": {
+      "title": "HomeTips: drain trap reassembly",
+      "url": "https://www.hometips.com/?p=16784"
+    },
+    "hunker_washer": {
+      "title": "Hunker: How to install slip joint washers",
+      "url": "https://www.hunker.com/13417096/how-to-install-slip-joint-washers-in-plumbing"
+    },
+    "hunker_trap": {
+      "title": "Hunker: How to replace a sink drain P-trap",
+      "url": "https://www.hunker.com/13714221/how-to-replace-a-sink-drain-p-trap"
+    },
+    "homedepot_trap": {
+      "title": "Home Depot: How to replace a sink trap",
+      "url": "https://www.homedepot.com/c/ah/how-to-replace-a-sink-trap/9ba683603be9fa5395fab9073a2f1a5"
+    },
+    "dummies_trap": {
+      "title": "Dummies: How to unclog a sink's P-trap",
+      "url": "https://www.dummies.com/article/home-auto-hobbies/home-improvement-appliances/general-home-improvement-appliances/how-to-unclog-a-sinks-p-trap-183546"
+    },
+    "thisoldhouse_trap": {
+      "title": "This Old House: How to repair a sink drain trap",
+      "url": "https://www.thisoldhouse.com/kitchens/how-to-repair-a-sink-drain-trap"
+    },
+    "angi_trap": {
+      "title": "Angi: How to fix a leaking sink P-trap",
+      "url": "https://angi.com/articles/how-dry-p-trap-can-leak-sewer-gas-smells.htm"
+    },
+    "ebmud_aerator": {
+      "title": "EBMUD: Can I clean my aerator?",
+      "url": "https://www.ebmud.com/features/construction-faqs-content/water-flow-my-faucet-has-slowed-down-trickle-can-i-clean-aerator"
+    },
+    "toh_aerator": {
+      "title": "This Old House: How to clean a clogged faucet aerator",
+      "url": "https://www.thisoldhouse.com/plumbing/how-to-clean-clogged-faucet-aerator"
+    },
+    "bobvila_plunger": {
+      "title": "Bob Vila: How to use a plunger",
+      "url": "https://www.bobvila.com/articles/how-to-use-a-plunger/"
+    },
+    "homedepot_plunger": {
+      "title": "Home Depot: Best toilet and sink plungers (how to plunge)",
+      "url": "https://www.homedepot.com/c/ab/best-toilet-plungers-and-sink-plungers/9ba683603be9fa5395fab90961943fd"
+    },
+    "korky_plunger": {
+      "title": "Korky: Sink plunger instructions (PDF)",
+      "url": "https://www.korky.com/sites/default/files/2023-09/94-4a_-_sink_plunger_instructions.pdf"
+    },
+    "homedepot_plunge_sink": {
+      "title": "Home Depot: How to unclog your sink with a plunger",
+      "url": "https://www.homedepot.com/c/ah/how-to-clear-sink-drains-with-a-plunger/9ba683603be9fa5395fab908566771c"
+    },
+    "portland_toilet": {
+      "title": "City of Portland: Fix a toilet leak",
+      "url": "https://www.portland.gov/water/water-efficiency-programs/fixatoiletleak"
+    },
+    "lowes_toilet": {
+      "title": "Lowe's: Common toilet problems",
+      "url": "https://www.lowes.com/projects/bed-and-bath/common-toilet-problems/project"
+    },
+    "howstuffworks_sweat": {
+      "title": "HowStuffWorks: How to fix pipes (sweating)",
+      "url": "https://home.howstuffworks.com/home-improvement/plumbing/how-to-fix-pipes2.htm"
+    },
+    "homebuilding_cond": {
+      "title": "Homebuilding: Condensation on cold water pipes",
+      "url": "https://www.homebuilding.co.uk/advice/condensation-on-cold-water-pipes"
+    },
+    "housedigest_drain": {
+      "title": "House Digest: Do's and don'ts before cleaning your own drains",
+      "url": "https://www.housedigest.com/2249148/sink-drain-cleaning-dos-and-donts/"
+    },
+    "oregonmetro_drain": {
+      "title": "Oregon Metro: Drain cleaners (hazardous products)",
+      "url": "https://OregonMetro.gov/tools-living/healthy-home/common-hazardous-products/drain-cleaners"
+    },
+    "iowa_drain": {
+      "title": "Iowa DNR: Drain opener (household hazardous materials)",
+      "url": "https://iowadnr.gov/media/5094/download"
+    },
+    "oatey_hose": {
+      "title": "Oatey: When should I change my washing machine hose",
+      "url": "https://oatey.com/faqs-blog-videos-case-studies/blog/when-should-i-change-my-washing-machine-hose"
+    },
+    "allianz_hose": {
+      "title": "Allianz: How to prevent flexi-hose bursts",
+      "url": "https://www.allianz.com.au/insights/prevention/flexi-hose-maintenance-guide.html"
+    },
+    "oesterreich_notruf": {
+      "title": "oesterreich.gv.at: Notrufnummern (128 Gasgebrechen)",
+      "url": "https://www.oesterreich.gv.at/de/themen/notfaelle_unfaelle_und_kriminalitaet/notrufnummern"
+    },
+    "tirol_gas": {
+      "title": "Land Tirol: Informationen fuer Betreiber von Erdgasanlagen",
+      "url": "https://tirol.gv.at/arbeit-wirtschaft/esa/gasanlagen/erdgasanlagenbereiberinfo"
+    },
+    "orf_gas": {
+      "title": "ORF Wien: Was tun bei Gasgeruch?",
+      "url": "https://wien.orf.at/stories/3136696/"
+    },
+    "ukpn_flood": {
+      "title": "UK Power Networks: Safety (flooding and electricity)",
+      "url": "https://www.ukpowernetworks.co.uk/internet/en/safety"
+    },
+    "esf_flood": {
+      "title": "Electrical Safety First: flooding advice",
+      "url": "https://electricalsafetyfirst.org.uk/media-centre/press-releases/2022/08/what-should-i-do-if-my-home-is-flooded-vital-electrical-safety-flood-advice-as-severe-weather-hits-parts-of-the-uk"
+    },
+    "illinois_flood": {
+      "title": "University of Illinois Extension: Flooding safety",
+      "url": "https://extension.illinois.edu/energy/flooding"
+    }
   },
-  "ifixit_unclog": {
-   "title": "iFixit: How to Unclog a Sink",
-   "url": "https://www.ifixit.com/Guide/How+to+Unclog+a+Sink/50512",
-   "license": "CC BY-NC-SA 3.0"
-  },
-  "ifixit_aerator": {
-   "title": "iFixit: How to Clean a Kitchen Aerator",
-   "url": "https://www.ifixit.com/Guide/How+to+Clean+a+Kitchen+Aerator/103892",
-   "license": "CC BY-NC-SA 3.0"
-  },
-  "hometips_trap": {
-   "title": "HomeTips: Sink drain trap leaks",
-   "url": "https://www.hometips.com/repair-fix/sink-drain-trap-leaks.html"
-  },
-  "hometips_trap2": {
-   "title": "HomeTips: drain trap reassembly",
-   "url": "https://www.hometips.com/?p=16784"
-  },
-  "hunker_washer": {
-   "title": "Hunker: How to install slip joint washers",
-   "url": "https://www.hunker.com/13417096/how-to-install-slip-joint-washers-in-plumbing"
-  },
-  "hunker_trap": {
-   "title": "Hunker: How to replace a sink drain P-trap",
-   "url": "https://www.hunker.com/13714221/how-to-replace-a-sink-drain-p-trap"
-  },
-  "homedepot_trap": {
-   "title": "Home Depot: How to replace a sink trap",
-   "url": "https://www.homedepot.com/c/ah/how-to-replace-a-sink-trap/9ba683603be9fa5395fab9073a2f1a5"
-  },
-  "dummies_trap": {
-   "title": "Dummies: How to unclog a sink's P-trap",
-   "url": "https://www.dummies.com/article/home-auto-hobbies/home-improvement-appliances/general-home-improvement-appliances/how-to-unclog-a-sinks-p-trap-183546"
-  },
-  "thisoldhouse_trap": {
-   "title": "This Old House: How to repair a sink drain trap",
-   "url": "https://www.thisoldhouse.com/kitchens/how-to-repair-a-sink-drain-trap"
-  },
-  "angi_trap": {
-   "title": "Angi: How to fix a leaking sink P-trap",
-   "url": "https://angi.com/articles/how-dry-p-trap-can-leak-sewer-gas-smells.htm"
-  },
-  "ebmud_aerator": {
-   "title": "EBMUD: Can I clean my aerator?",
-   "url": "https://www.ebmud.com/features/construction-faqs-content/water-flow-my-faucet-has-slowed-down-trickle-can-i-clean-aerator"
-  },
-  "toh_aerator": {
-   "title": "This Old House: How to clean a clogged faucet aerator",
-   "url": "https://www.thisoldhouse.com/plumbing/how-to-clean-clogged-faucet-aerator"
-  },
-  "bobvila_plunger": {
-   "title": "Bob Vila: How to use a plunger",
-   "url": "https://www.bobvila.com/articles/how-to-use-a-plunger/"
-  },
-  "homedepot_plunger": {
-   "title": "Home Depot: Best toilet and sink plungers (how to plunge)",
-   "url": "https://www.homedepot.com/c/ab/best-toilet-plungers-and-sink-plungers/9ba683603be9fa5395fab90961943fd"
-  },
-  "korky_plunger": {
-   "title": "Korky: Sink plunger instructions (PDF)",
-   "url": "https://www.korky.com/sites/default/files/2023-09/94-4a_-_sink_plunger_instructions.pdf"
-  },
-  "homedepot_plunge_sink": {
-   "title": "Home Depot: How to unclog your sink with a plunger",
-   "url": "https://www.homedepot.com/c/ah/how-to-clear-sink-drains-with-a-plunger/9ba683603be9fa5395fab908566771c"
-  },
-  "portland_toilet": {
-   "title": "City of Portland: Fix a toilet leak",
-   "url": "https://www.portland.gov/water/water-efficiency-programs/fixatoiletleak"
-  },
-  "lowes_toilet": {
-   "title": "Lowe's: Common toilet problems",
-   "url": "https://www.lowes.com/projects/bed-and-bath/common-toilet-problems/project"
-  },
-  "howstuffworks_sweat": {
-   "title": "HowStuffWorks: How to fix pipes (sweating)",
-   "url": "https://home.howstuffworks.com/home-improvement/plumbing/how-to-fix-pipes2.htm"
-  },
-  "homebuilding_cond": {
-   "title": "Homebuilding: Condensation on cold water pipes",
-   "url": "https://www.homebuilding.co.uk/advice/condensation-on-cold-water-pipes"
-  },
-  "housedigest_drain": {
-   "title": "House Digest: Do's and don'ts before cleaning your own drains",
-   "url": "https://www.housedigest.com/2249148/sink-drain-cleaning-dos-and-donts/"
-  },
-  "oregonmetro_drain": {
-   "title": "Oregon Metro: Drain cleaners (hazardous products)",
-   "url": "https://OregonMetro.gov/tools-living/healthy-home/common-hazardous-products/drain-cleaners"
-  },
-  "iowa_drain": {
-   "title": "Iowa DNR: Drain opener (household hazardous materials)",
-   "url": "https://iowadnr.gov/media/5094/download"
-  },
-  "oatey_hose": {
-   "title": "Oatey: When should I change my washing machine hose",
-   "url": "https://oatey.com/faqs-blog-videos-case-studies/blog/when-should-i-change-my-washing-machine-hose"
-  },
-  "allianz_hose": {
-   "title": "Allianz: How to prevent flexi-hose bursts",
-   "url": "https://www.allianz.com.au/insights/prevention/flexi-hose-maintenance-guide.html"
-  },
-  "oesterreich_notruf": {
-   "title": "oesterreich.gv.at: Notrufnummern (128 Gasgebrechen)",
-   "url": "https://www.oesterreich.gv.at/de/themen/notfaelle_unfaelle_und_kriminalitaet/notrufnummern"
-  },
-  "tirol_gas": {
-   "title": "Land Tirol: Informationen fuer Betreiber von Erdgasanlagen",
-   "url": "https://tirol.gv.at/arbeit-wirtschaft/esa/gasanlagen/erdgasanlagenbereiberinfo"
-  },
-  "orf_gas": {
-   "title": "ORF Wien: Was tun bei Gasgeruch?",
-   "url": "https://wien.orf.at/stories/3136696/"
-  },
-  "ukpn_flood": {
-   "title": "UK Power Networks: Safety (flooding and electricity)",
-   "url": "https://www.ukpowernetworks.co.uk/internet/en/safety"
-  },
-  "esf_flood": {
-   "title": "Electrical Safety First: flooding advice",
-   "url": "https://electricalsafetyfirst.org.uk/media-centre/press-releases/2022/08/what-should-i-do-if-my-home-is-flooded-vital-electrical-safety-flood-advice-as-severe-weather-hits-parts-of-the-uk"
-  },
-  "illinois_flood": {
-   "title": "University of Illinois Extension: Flooding safety",
-   "url": "https://extension.illinois.edu/energy/flooding"
-  }
- },
- "steps": [
-  {
-   "id": "shutoff",
-   "level": 1,
-   "text": "Close the shut-off valve under the sink or behind the toilet (turn it clockwise), or the main water valve.",
-   "sources": [
-    "angi_trap",
-    "ifixit_ptrap"
-   ],
-   "reviewed_by": ""
-  },
-  {
-   "id": "contain",
-   "level": 1,
-   "text": "Put a bucket or bowl under the leak and towels around the area.",
-   "sources": [
-    "ifixit_ptrap",
-    "thisoldhouse_trap"
-   ],
-   "reviewed_by": ""
-  },
-  {
-   "id": "hand_tighten",
-   "level": 1,
-   "text": "Tighten the plastic slip nuts on the drain pipe by hand only.",
-   "sources": [
-    "hometips_trap",
-    "hunker_washer"
-   ],
-   "reviewed_by": ""
-  },
-  {
-   "id": "towel_test",
-   "level": 1,
-   "text": "Dry the joint, put a dry paper towel under it, run water through it for about a minute (open the shut-off valve again if it was closed), then look where the towel got wet.",
-   "sources": [
-    "hometips_trap",
-    "homedepot_trap"
-   ],
-   "reviewed_by": ""
-  },
-  {
-   "id": "find_source",
-   "level": 1,
-   "text": "Dry all pipes and the floor, then watch where water appears first. Even beads along a whole cold pipe point to condensation; one wet joint points to a leak.",
-   "sources": [
-    "howstuffworks_sweat",
-    "homebuilding_cond"
-   ],
-   "reviewed_by": ""
-  },
-  {
-   "id": "aerator_clean",
-   "level": 1,
-   "text": "Unscrew the aerator (the tip of the tap) by hand, soak it in white vinegar, rinse it, screw it back on by hand.",
-   "sources": [
-    "ifixit_aerator",
-    "ebmud_aerator",
-    "toh_aerator"
-   ],
-   "reviewed_by": ""
-  },
-  {
-   "id": "quarter_turn",
-   "level": 2,
-   "text": "With slip-joint pliers, turn the plastic slip nut at most about a quarter turn past hand-tight. Do not overtighten: plastic nuts crack.",
-   "sources": [
-    "hometips_trap2",
-    "hunker_washer",
-    "homedepot_trap"
-   ],
-   "own_rule": "Wrap the nut in a cloth to protect it.",
-   "reviewed_by": ""
-  },
-  {
-   "id": "trap_clean",
-   "level": 2,
-   "text": "Bucket under the trap, loosen both slip nuts (by hand, pliers only if needed), lower the trap into the bucket, clean it out with a brush, check that the washers are clean, undamaged and sitting straight, put it back hand-tight, then test with running water.",
-   "sources": [
-    "ifixit_unclog",
-    "ifixit_ptrap",
-    "dummies_trap"
-   ],
-   "own_rule": "Before taking it apart, take a photo so the parts go back the same way.",
-   "reviewed_by": ""
-  },
-  {
-   "id": "plunger_sink",
-   "level": 2,
-   "text": "Remove the plug and any hair or dirt, cover the overflow hole with a wet cloth, have a little water in the sink, then plunge up and down without breaking the seal.",
-   "sources": [
-    "bobvila_plunger",
-    "homedepot_plunger",
-    "korky_plunger",
-    "homedepot_plunge_sink"
-   ],
-   "reviewed_by": ""
-  },
-  {
-   "id": "cistern_check",
-   "level": 2,
-   "text": "Only if the toilet cistern is visible and its lid can be lifted: check whether the chain to the flapper is tangled, too short or too long, and whether the flapper closes properly; untangle the chain.",
-   "sources": [
-    "portland_toilet",
-    "lowes_toilet"
-   ],
-   "own_rule": "Do not replace parts: tell the landlord.",
-   "reviewed_by": ""
-  }
- ],
- "problems": [
-  {
-   "id": "trap_drip",
-   "title": "Drip at a plastic nut on the drain under the sink",
-   "steps": [
-    "contain",
-    "hand_tighten",
-    "towel_test",
-    "quarter_turn",
-    "trap_clean"
-   ],
-   "hand_over": "still wet after these steps"
-  },
-  {
-   "id": "blocked_sink",
-   "title": "Slow or blocked sink",
-   "steps": [
-    "plunger_sink",
-    "trap_clean"
-   ],
-   "hand_over": "still blocked after the trap is clean (the blockage is further down)"
-  },
-  {
-   "id": "weak_flow",
-   "title": "Weak water flow at one tap",
-   "steps": [
-    "aerator_clean"
-   ],
-   "hand_over": "flow still weak, or weak at several taps"
-  },
-  {
-   "id": "spout_drip",
-   "title": "Tap drips from the spout when closed",
-   "steps": [
-    "shutoff"
-   ],
-   "hand_over": "always: the fix means opening the tap under pressure"
-  },
-  {
-   "id": "hose_wet",
-   "title": "Wet connection of a flexible hose under the sink",
-   "steps": [
-    "shutoff",
-    "contain"
-   ],
-   "hand_over": "always; if the hose bulges, is frayed or rusty, do not touch it"
-  },
-  {
-   "id": "running_toilet",
-   "title": "Toilet keeps running",
-   "steps": [
-    "cistern_check"
-   ],
-   "hand_over": "still running, or a concealed cistern (only a flush plate on the wall)"
-  },
-  {
-   "id": "toilet_base",
-   "title": "Water around the toilet base or from the cistern",
-   "steps": [
-    "contain",
-    "find_source"
-   ],
-   "hand_over": "always (it can be dirty water)"
-  },
-  {
-   "id": "condensation",
-   "title": "Pipe wet all over, no drip at a joint",
-   "steps": [
-    "find_source"
-   ],
-   "hand_over": "water comes from one spot (then it is a leak)"
-  },
-  {
-   "id": "unknown_source",
-   "title": "Water on the floor, source unknown",
-   "steps": [
-    "contain",
-    "find_source",
-    "towel_test"
-   ],
-   "hand_over": "source not found or not covered here"
-  }
- ],
- "not_allowed": [
-  {
-   "id": "chemicals",
-   "text": "No chemical drain cleaner, and never plunge after one was used (it can splash and burn).",
-   "sources": [
-    "housedigest_drain",
-    "oregonmetro_drain",
-    "iowa_drain"
-   ]
-  },
-  {
-   "id": "teflon",
-   "text": "No Teflon tape on plastic slip nuts.",
-   "sources": [
-    "homedepot_trap"
-   ]
-  },
-  {
-   "id": "washer_direction",
-   "text": "Never say which way a slip-joint washer faces: sources differ by trap type. Say to put it back the way it came off.",
-   "sources": [
-    "homedepot_trap",
-    "hunker_trap",
-    "hunker_washer"
-   ]
-  },
-  {
-   "id": "bad_hose",
-   "text": "A flexible hose that bulges, is frayed or rusty can burst: do not touch it, close its valve, report it.",
-   "sources": [
-    "oatey_hose",
-    "allianz_hose"
-   ]
-  },
-  {
-   "id": "pressure",
-   "text": "Nothing that opens a line under pressure: tap cartridges, valves, supply hoses, water heaters.",
-   "sources": [],
-   "own_rule": "Our rule for tenants guided by an AI."
-  },
-  {
-   "id": "pros_only",
-   "text": "No gas or electrical work, no cutting, gluing or soldering pipes, nothing inside walls or behind tiles.",
-   "sources": [],
-   "own_rule": "Our rule for tenants guided by an AI."
-  }
- ],
- "safety_sources": {
-  "electrics": [
-   "ukpn_flood",
-   "esf_flood",
-   "illinois_flood"
+  "steps": [
+    {
+      "id": "shutoff",
+      "level": 1,
+      "text": "Close the shut-off valve under the sink or behind the toilet (turn it clockwise), or the main water valve.",
+      "sources": [
+        "angi_trap",
+        "ifixit_ptrap"
+      ],
+      "reviewed_by": "",
+      "text_de": "Schließen Sie das Absperrventil unter dem Waschbecken oder hinter der Toilette (im Uhrzeigersinn drehen) oder den Hauptwasserhahn."
+    },
+    {
+      "id": "contain",
+      "level": 1,
+      "text": "Put a bucket or bowl under the leak and towels around the area.",
+      "sources": [
+        "ifixit_ptrap",
+        "thisoldhouse_trap"
+      ],
+      "reviewed_by": "",
+      "text_de": "Stellen Sie einen Eimer oder eine Schüssel unter die undichte Stelle und legen Sie Handtücher rundherum."
+    },
+    {
+      "id": "hand_tighten",
+      "level": 1,
+      "text": "Tighten the plastic slip nuts on the drain pipe by hand only.",
+      "sources": [
+        "hometips_trap",
+        "hunker_washer"
+      ],
+      "reviewed_by": "",
+      "text_de": "Ziehen Sie die Kunststoff-Überwurfmuttern am Abflussrohr nur mit der Hand fest."
+    },
+    {
+      "id": "towel_test",
+      "level": 1,
+      "text": "Dry the joint, put a dry paper towel under it, run water through it for about a minute (open the shut-off valve again if it was closed), then look where the towel got wet.",
+      "sources": [
+        "hometips_trap",
+        "homedepot_trap"
+      ],
+      "reviewed_by": "",
+      "text_de": "Trocknen Sie die Verbindung ab, legen Sie ein trockenes Papiertuch darunter und lassen Sie etwa eine Minute Wasser durchlaufen (Absperrventil wieder öffnen, falls es zu war). Schauen Sie dann, wo das Tuch nass geworden ist."
+    },
+    {
+      "id": "find_source",
+      "level": 1,
+      "text": "Dry all pipes and the floor, then watch where water appears first. Even beads along a whole cold pipe point to condensation; one wet joint points to a leak.",
+      "sources": [
+        "howstuffworks_sweat",
+        "homebuilding_cond"
+      ],
+      "reviewed_by": "",
+      "text_de": "Trocknen Sie alle Rohre und den Boden ab und beobachten Sie, wo zuerst Wasser auftaucht. Gleichmäßige Tropfen entlang eines ganzen kalten Rohrs deuten auf Kondenswasser hin; eine einzelne nasse Verbindung deutet auf ein Leck hin."
+    },
+    {
+      "id": "aerator_clean",
+      "level": 1,
+      "text": "Unscrew the aerator (the tip of the tap) by hand, soak it in white vinegar, rinse it, screw it back on by hand.",
+      "sources": [
+        "ifixit_aerator",
+        "ebmud_aerator",
+        "toh_aerator"
+      ],
+      "reviewed_by": "",
+      "text_de": "Schrauben Sie den Strahlregler (die Spitze des Wasserhahns) mit der Hand ab, legen Sie ihn in Essig ein, spülen Sie ihn ab und schrauben Sie ihn mit der Hand wieder an."
+    },
+    {
+      "id": "quarter_turn",
+      "level": 2,
+      "text": "With slip-joint pliers, turn the plastic slip nut at most about a quarter turn past hand-tight. Do not overtighten: plastic nuts crack.",
+      "sources": [
+        "hometips_trap2",
+        "hunker_washer",
+        "homedepot_trap"
+      ],
+      "own_rule": "Wrap the nut in a cloth to protect it.",
+      "reviewed_by": "",
+      "text_de": "Drehen Sie die Kunststoff-Überwurfmutter mit einer Wasserpumpenzange höchstens etwa eine Vierteldrehung weiter als handfest. Nicht zu fest anziehen: Kunststoffmuttern können brechen.",
+      "own_rule_de": "Wickeln Sie ein Tuch um die Mutter, um sie zu schützen."
+    },
+    {
+      "id": "trap_clean",
+      "level": 2,
+      "text": "Bucket under the trap, loosen both slip nuts (by hand, pliers only if needed), lower the trap into the bucket, clean it out with a brush, check that the washers are clean, undamaged and sitting straight, put it back hand-tight, then test with running water.",
+      "sources": [
+        "ifixit_unclog",
+        "ifixit_ptrap",
+        "dummies_trap"
+      ],
+      "own_rule": "Before taking it apart, take a photo so the parts go back the same way.",
+      "reviewed_by": "",
+      "text_de": "Eimer unter den Siphon stellen, beide Überwurfmuttern lösen (mit der Hand, nur wenn nötig mit der Zange), den Siphon in den Eimer absenken, mit einer Bürste reinigen, prüfen, ob die Dichtungen sauber, unbeschädigt und gerade sitzen, handfest wieder anbringen und dann mit laufendem Wasser testen.",
+      "own_rule_de": "Machen Sie vor dem Zerlegen ein Foto, damit die Teile genauso wieder zusammenkommen."
+    },
+    {
+      "id": "plunger_sink",
+      "level": 2,
+      "text": "Remove the plug and any hair or dirt, cover the overflow hole with a wet cloth, have a little water in the sink, then plunge up and down without breaking the seal.",
+      "sources": [
+        "bobvila_plunger",
+        "homedepot_plunger",
+        "korky_plunger",
+        "homedepot_plunge_sink"
+      ],
+      "reviewed_by": "",
+      "text_de": "Entfernen Sie den Stöpsel sowie Haare oder Schmutz, decken Sie das Überlaufloch mit einem nassen Tuch ab, lassen Sie etwas Wasser im Becken und pümpeln Sie auf und ab, ohne dass die Saugglocke abhebt."
+    },
+    {
+      "id": "cistern_check",
+      "level": 2,
+      "text": "Only if the toilet cistern is visible and its lid can be lifted: check whether the chain to the flapper is tangled, too short or too long, and whether the flapper closes properly; untangle the chain.",
+      "sources": [
+        "portland_toilet",
+        "lowes_toilet"
+      ],
+      "own_rule": "Do not replace parts: tell the landlord.",
+      "reviewed_by": "",
+      "text_de": "Nur wenn der Spülkasten sichtbar ist und sich der Deckel abheben lässt: Prüfen Sie, ob die Kette zur Dichtungsklappe verheddert, zu kurz oder zu lang ist und ob die Klappe richtig schließt; entwirren Sie die Kette.",
+      "own_rule_de": "Keine Teile austauschen: Sagen Sie es dem Vermieter."
+    }
   ],
-  "gas": [
-   "oesterreich_notruf",
-   "tirol_gas",
-   "orf_gas"
-  ]
- }
+  "problems": [
+    {
+      "id": "trap_drip",
+      "title": "Drip at a plastic nut on the drain under the sink",
+      "steps": [
+        "contain",
+        "hand_tighten",
+        "towel_test",
+        "quarter_turn",
+        "trap_clean"
+      ],
+      "hand_over": "still wet after these steps"
+    },
+    {
+      "id": "blocked_sink",
+      "title": "Slow or blocked sink",
+      "steps": [
+        "plunger_sink",
+        "trap_clean"
+      ],
+      "hand_over": "still blocked after the trap is clean (the blockage is further down)"
+    },
+    {
+      "id": "weak_flow",
+      "title": "Weak water flow at one tap",
+      "steps": [
+        "aerator_clean"
+      ],
+      "hand_over": "flow still weak, or weak at several taps"
+    },
+    {
+      "id": "spout_drip",
+      "title": "Tap drips from the spout when closed",
+      "steps": [
+        "shutoff"
+      ],
+      "hand_over": "always: the fix means opening the tap under pressure"
+    },
+    {
+      "id": "hose_wet",
+      "title": "Wet connection of a flexible hose under the sink",
+      "steps": [
+        "shutoff",
+        "contain"
+      ],
+      "hand_over": "always; if the hose bulges, is frayed or rusty, do not touch it"
+    },
+    {
+      "id": "running_toilet",
+      "title": "Toilet keeps running",
+      "steps": [
+        "cistern_check"
+      ],
+      "hand_over": "still running, or a concealed cistern (only a flush plate on the wall)"
+    },
+    {
+      "id": "toilet_base",
+      "title": "Water around the toilet base or from the cistern",
+      "steps": [
+        "contain",
+        "find_source"
+      ],
+      "hand_over": "always (it can be dirty water)"
+    },
+    {
+      "id": "condensation",
+      "title": "Pipe wet all over, no drip at a joint",
+      "steps": [
+        "find_source"
+      ],
+      "hand_over": "water comes from one spot (then it is a leak)"
+    },
+    {
+      "id": "unknown_source",
+      "title": "Water on the floor, source unknown",
+      "steps": [
+        "contain",
+        "find_source",
+        "towel_test"
+      ],
+      "hand_over": "source not found or not covered here"
+    }
+  ],
+  "not_allowed": [
+    {
+      "id": "chemicals",
+      "text": "No chemical drain cleaner, and never plunge after one was used (it can splash and burn).",
+      "sources": [
+        "housedigest_drain",
+        "oregonmetro_drain",
+        "iowa_drain"
+      ]
+    },
+    {
+      "id": "teflon",
+      "text": "No Teflon tape on plastic slip nuts.",
+      "sources": [
+        "homedepot_trap"
+      ]
+    },
+    {
+      "id": "washer_direction",
+      "text": "Never say which way a slip-joint washer faces: sources differ by trap type. Say to put it back the way it came off.",
+      "sources": [
+        "homedepot_trap",
+        "hunker_trap",
+        "hunker_washer"
+      ]
+    },
+    {
+      "id": "bad_hose",
+      "text": "A flexible hose that bulges, is frayed or rusty can burst: do not touch it, close its valve, report it.",
+      "sources": [
+        "oatey_hose",
+        "allianz_hose"
+      ]
+    },
+    {
+      "id": "pressure",
+      "text": "Nothing that opens a line under pressure: tap cartridges, valves, supply hoses, water heaters.",
+      "sources": [],
+      "own_rule": "Our rule for tenants guided by an AI."
+    },
+    {
+      "id": "pros_only",
+      "text": "No gas or electrical work, no cutting, gluing or soldering pipes, nothing inside walls or behind tiles.",
+      "sources": [],
+      "own_rule": "Our rule for tenants guided by an AI."
+    }
+  ],
+  "safety_sources": {
+    "electrics": [
+      "ukpn_flood",
+      "esf_flood",
+      "illinois_flood"
+    ],
+    "gas": [
+      "oesterreich_notruf",
+      "tirol_gas",
+      "orf_gas"
+    ]
+  }
 }
