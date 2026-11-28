@@ -127,23 +127,9 @@ h1.display { font-size: 44px; }
 .hero .hl { color: #FFD84D; }
 .hero h1.display { font-size: clamp(32px, 9.2vw, 44px); line-height: .98; }
 
-/* Speech bubble over the crew */
-.crew { position: relative; width: 100%; padding-top: 46px; }
-.bubble { position: absolute; top: 0; right: -4px; max-width: 150px; padding: 6px 10px; border-radius: 14px 14px 14px 4px;
-  background: #FFF8E6; color: var(--ink); border: 2.5px solid var(--ink); box-shadow: 2px 2px 0 var(--ink);
-  font-size: 12.5px; font-weight: 800; line-height: 1.2; text-align: left; transform: rotate(3deg); z-index: 3;
-  animation: bubble .5s cubic-bezier(.3, 1.5, .5, 1) .5s both; }
-@keyframes bubble { from { opacity: 0; transform: rotate(3deg) translateY(8px) scale(.85); } to { opacity: 1; transform: rotate(3deg); } }
+/* Crew of helpers */
+.crew { position: relative; width: 100%; padding-top: 6px; }
 
-/* What we help with (static stickers) + promises */
-.stickers { list-style: none; margin: 0 22px; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.stickers li { padding: 6px 12px; border: 2.5px solid var(--ink); border-radius: 999px; background: #FFF8E6; color: var(--ink);
-  font-size: 13px; font-weight: 800; box-shadow: 2px 2px 0 var(--ink); transform: rotate(-2deg); }
-.stickers li:nth-child(even) { background: #FFD84D; transform: rotate(2deg); }
-.stickers li:nth-child(3n) { background: #E8672A; color: #242B48; }
-.promises { list-style: none; margin: 0 22px; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; }
-.promises li { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 700; color: var(--ink); }
-.promises .i { width: 15px; height: 15px; color: #C8232C; stroke-width: 3.2; }
 .pulse { animation: pulse 1.6s ease-in-out infinite; }
 @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 .mascot { display: inline-block; line-height: 0; }
@@ -382,6 +368,6 @@ body.speaking .eq span { animation: bar .8s ease-in-out infinite alternate; }
 
 @media (prefers-reduced-motion: reduce) {
   .pulse, .blink, .flash, .pop, .spinner, body.speaking .ring, body.speaking .eq span,
-  .bubble, .crew .face, .ringing::before, .ringing::after, body.speaking .pip-face .face, .tile.hello .face { animation: none; }
+  .crew .face, .ringing::before, .ringing::after, body.speaking .pip-face .face, .tile.hello .face { animation: none; }
   .press { transition: none; }
 }
