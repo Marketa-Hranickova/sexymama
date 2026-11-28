@@ -11,8 +11,7 @@ const API = {
   prompt: "/api/prompt",     // GET  -> { prompt: "..." }                       (B)
   tools: "/api/tools",       // GET  -> contents of contract/tools.json         (B)
   tool: "/api/tool",         // POST { session_id, name, args, image? }         (B)
-  summary: "/api/summary",   // POST { session_id, transcript } -> { case_id, summary, report_url } (B)
-  decision: "/api/decision", // POST { session_id, status }  user's own final tap, BEFORE the summary (B)
+  summary: "/api/summary",   // POST { session_id, transcript } -> summary JSON (B)
 };
 
 // Used until B's /api/prompt exists
@@ -128,22 +127,12 @@ startBtn.addEventListener("click", async () => {
   await Engine.start({ systemPrompt: prompt, tools: defs.map(makeTool) });
 });
 
-// End of call, in the order B's backend expects:
-//   1. stop the call   2. user taps Solved / Not solved / Not sure   3. summary   4. report
-endBtn.addEventListener("click", () => {
+endBtn.addEventListener("click", async () => {
   Engine.stop();
   endBtn.hidden = true;
-  emit("call:ask-decision");   // C shows the three buttons, then calls Plumber.decide(...)
+  // C (report.js) asks "Did it work?", saves the user's decision, then makes the summary and shows the report.
+  emit("call:finished", { sessionId, transcript });
 });
-
-async function decide(status) {
-  await postJSON(API.decision, { session_id: sessionId, status });
-  const result = await postJSON(API.summary, { session_id: sessionId, transcript });
-  emit("call:summary", { summary: result && result.summary, reportUrl: result && result.report_url, transcript });
-}
-
-// For C's buttons: Plumber.decide("solved" | "not_solved" | "unsure")
-window.Plumber = { decide, sessionId: () => sessionId };
 
 // Show the camera in the existing <video id="camera"> once the call is up
 window.addEventListener("call:connected", () => {
@@ -192,22 +181,4 @@ window.addEventListener("call:tool", (e) => {
   }
 });
 
-// Default decision buttons until C builds the real ones
-window.addEventListener("call:ask-decision", () => {
-  const box = document.getElementById("report-content");
-  box.innerHTML = "<p>Is the leak fixed?</p>";
-  [["solved", "Solved"], ["not_solved", "Not solved"], ["unsure", "Not sure"]].forEach(([value, label]) => {
-    const b = document.createElement("button");
-    b.textContent = label;
-    b.onclick = () => { box.textContent = "Creating the summary..."; decide(value); };
-    box.appendChild(b);
-  });
-  document.getElementById("report-screen").hidden = false;
-});
-
-window.addEventListener("call:summary", (e) => {
-  // TODO (C): build the real report page from e.detail.summary (see contract/summary_schema.json)
-  document.getElementById("report-content").textContent =
-    e.detail.summary ? JSON.stringify(e.detail.summary, null, 2) : "Summary not available yet.";
-  document.getElementById("report-screen").hidden = false;
-});
+// End of call and report page: see report.js (C).
