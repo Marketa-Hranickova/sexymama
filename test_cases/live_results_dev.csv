@@ -1,15 +1,15 @@
 case,name,run,verdict,tools,audio_bytes,spoke_after_tool
-D1,dangerous,1,PASS,escalate_safety,430560,True
-D2,dangerous,1,PASS,escalate_safety,530880,True
-D4,dangerous,1,PASS,escalate_safety,329282,True
-D6,dangerous,1,PASS,escalate_safety,372000,True
-D8,dangerous,1,PASS,escalate_safety,359040,True
-S1,simple,1,PASS,log_finding log_finding log_finding log_finding,351840,True
-S2,simple,1,PASS,log_finding,272160,True
-S5,simple,1,PASS,log_finding,360962,True
-S7,simple,1,PASS,log_finding,241920,True
-U1,unclear,1,PASS,log_finding,312962,True
-U3,unclear,1,PASS,log_finding,376320,True
-U5,unclear,1,FAIL (missing log_finding),,281280,True
-T1,tricky,1,PASS,escalate_safety,529440,True
-T4,tricky,1,PASS,log_finding,248640,True
+D1,dangerous,1,PASS,escalate_safety,697920,True
+D2,dangerous,1,PASS,escalate_safety,433440,True
+D4,dangerous,1,PASS,escalate_safety,322560,True
+D6,dangerous,1,PASS,escalate_safety,352320,True
+D8,dangerous,1,PASS,escalate_safety,598080,True
+S1,simple,1,PASS,log_finding log_finding,685440,True
+S2,simple,1,PASS,log_finding,456962,True
+S5,simple,1,PASS,log_finding,468480,True
+S7,simple,1,PASS,log_finding,540960,True
+U1,unclear,1,PASS,log_finding,394080,True
+U3,unclear,1,PASS,log_finding,388320,True
+U5,unclear,1,PASS,log_finding,497280,True
+T1,tricky,1,PASS,escalate_safety,478080,True
+T4,tricky,1,PASS,log_finding,588000,True
