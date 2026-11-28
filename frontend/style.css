@@ -311,13 +311,29 @@ body.speaking .eq span { animation: bar .8s ease-in-out infinite alternate; }
 #toast { position: absolute; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 10; padding: 10px 14px; border-radius: 10px;
   background: #1A1A1A; color: #fff; font-size: 14px; }
 
+/* "Save as PDF": only the plain plumber sheet is printed */
+#print-sheet { display: none; }
 @media print {
-  body { background: #fff; }
-  .app { height: auto; border: 0; box-shadow: none; margin: 0; max-width: none; overflow: visible; }
-  .screen:not(#report-screen) { display: none !important; }
+  @page { size: A4; margin: 16mm; }
+  body { background: #fff; color: #000; }
+  .app { height: auto; border: 0; box-shadow: none; margin: 0; max-width: none; overflow: visible; background: #fff; padding: 0; }
+  .screen:not(#report-screen), #report-content, #toast { display: none !important; }
   #report-screen { padding: 0; overflow: visible; height: auto; background: #fff; }
-  #report-content { box-shadow: none; padding: 0; }
-  .report-actions, .warn button, #toast { display: none !important; }
+  #print-sheet { display: block; font: 11pt/1.4 Arial, Helvetica, sans-serif; color: #000; }
+  #print-sheet h1 { font: bold 18pt Arial, Helvetica, sans-serif; text-transform: none; margin: 0; }
+  #print-sheet h2 { font: bold 11pt Arial, Helvetica, sans-serif; margin: 12pt 0 3pt; }
+  #print-sheet p, #print-sheet ul { margin: 0; }
+  #print-sheet ul { padding-left: 16pt; }
+  .ps-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1pt solid #000; padding-bottom: 6pt; }
+  .ps-facts { display: grid; grid-template-columns: 70pt 1fr; gap: 2pt 8pt; margin: 8pt 0 0; }
+  .ps-facts dt { font-weight: bold; }
+  .ps-facts dd { margin: 0; }
+  .ps-safety { margin-top: 8pt !important; padding: 6pt 8pt; border: 1.5pt solid #000; font-weight: bold; }
+  .ps-photos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6pt; break-inside: avoid; }
+  .ps-photos figure { margin: 0; }
+  .ps-photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 0.5pt solid #000; display: block; }
+  .ps-photos figcaption { font-size: 8pt; margin-top: 2pt; }
+  .ps-foot { margin-top: 14pt !important; padding-top: 6pt; border-top: 0.5pt solid #000; font-size: 8pt; }
 }
 
 @media (prefers-reduced-motion: reduce) {
