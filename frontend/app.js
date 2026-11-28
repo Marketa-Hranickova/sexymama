@@ -124,7 +124,12 @@ startBtn.addEventListener("click", async () => {
   ]);
   const defs = Array.isArray(toolDefs) ? toolDefs : toolDefs.tools || FALLBACK_TOOLS;
 
-  await Engine.start({ systemPrompt: prompt, tools: defs.map(makeTool) });
+  if (window.Persona) window.Persona.stopPreview();   // the mic must not hear the sample clip
+  await Engine.start({
+    systemPrompt: prompt,
+    tools: defs.map(makeTool),
+    persona: window.Persona ? window.Persona.current() : "default",
+  });
 });
 
 endBtn.addEventListener("click", async () => {

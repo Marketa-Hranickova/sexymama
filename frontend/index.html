@@ -15,6 +15,12 @@
     <p class="notice">You are talking to an AI, not a person.</p>
     <video id="camera" autoplay playsinline muted></video>
     <div id="status-badge">in progress</div>
+    <!-- Choose who you talk to. Tapping plays a short voice sample (persona.js) -->
+    <div id="persona-picker" role="radiogroup" aria-label="Choose a voice">
+      <button class="persona selected" data-persona="default" role="radio" aria-checked="true">Default</button>
+      <button class="persona" data-persona="daddy" role="radio" aria-checked="false">Sexy Daddy</button>
+      <button class="persona" data-persona="mama" role="radio" aria-checked="false">Sexy Mama</button>
+    </div>
     <button id="start-btn">Start call</button>
     <button id="end-btn" hidden>End call</button>
   </main>
@@ -54,6 +60,8 @@
   <script src="geminilive.js"></script>
   <script src="mediaUtils.js"></script>
   <script src="engine.js"></script>
+  <script src="eleven.js"></script>
+  <script src="persona.js"></script>
   <script src="app.js"></script>
   <script src="report.js"></script>
   <script src="safety_net.js"></script>
