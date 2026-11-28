@@ -183,11 +183,16 @@
         img.loading = "lazy";
         img.src = k.url || "";
         img.onerror = () => { img.replaceWith(el("div", "frame-missing", "Photo not available")); };
+        img.loading = "eager";   // marks are drawn when the image has loaded
+        if (window.FrameMarks && k.marks && k.marks.length) window.FrameMarks.draw(img, k.marks);
         fig.append(img);
         fig.append(el("figcaption", null, [k.time, k.caption].filter(Boolean).join("  ")));
         grid.append(fig);
       });
       sec.append(grid);
+      if (frames.some((k) => k.marks && k.marks.length)) {
+        sec.append(el("p", "muted", "Red circles: where the AI thinks the problem is. Position approximate, please check on site."));
+      }
       root.append(sec);
     }
 

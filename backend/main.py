@@ -315,7 +315,59 @@ def add_keyframe(case_id: str, body: Keyframe):
             raise HTTPException(400, "image_base64 is not valid base64")
         with open(os.path.join(_case_dir(case_id), filename), "wb") as f:
             f.write(image)
-        return _add_event(case_id, {"type": "capture_keyframe", "file": filename, "caption": body.caption})
+        event = _add_event(case_id, {"type": "capture_keyframe", "file": filename, "caption": body.caption})
+    # The photo is marked at the end of the call (see api_summary), when the whole transcript is known
+    return event
+
+
+def _mark_context(case: dict, frame_event: dict) -> str:
+    """What the call said around this photo: its caption, the findings and the steps shown so far."""
+    lines = []
+    caption = (frame_event.get("caption") or "").strip()
+    if caption and not caption.lower().startswith(("photo you took", "photo you asked for")):
+        lines.append(f"Photo caption: {caption}")
+    for e in case["events"]:
+        if e is frame_event:
+            break
+        if e.get("type") == "log_finding":
+            where = f" (at: {e['where']})" if e.get("where") else ""
+            lines.append(f"Finding, confidence {e.get('confidence', '?')}: {e.get('what', '')}{where}")
+        elif e.get("type") == "step_shown":
+            lines.append(f"Step given: {e.get('text', '')}")
+    # The spoken words are often richer than the findings (the transcript is stored at the end of the call)
+    spoken = []
+    for line in (case.get("transcript") or [])[-12:]:
+        if isinstance(line, dict) and line.get("text", "").strip():
+            who = "User" if line.get("speaker") == "user" else "AI assistant"
+            spoken.append(f"{who} said: {line['text'].strip()[:200]}")
+    return "\n".join(lines[-10:] + spoken)
+
+
+def _mark_frame(case_id: str, filename: str) -> None:
+    """Ask the vision model where the problem is on this photo and save the boxes in the keyframe event."""
+    with CASE_LOCK:
+        case = _load(case_id)
+        ev = next((e for e in case["events"] if e.get("type") == "capture_keyframe" and e.get("file") == filename), None)
+        if ev is None or ev.get("marks_status") in ("running", "done"):
+            return
+        ev["marks_status"] = "running"
+        _save(case)
+        context = _mark_context(case, ev)
+    try:
+        from vision import locate_problem
+        with open(os.path.join(_case_dir(case_id), filename), "rb") as f:
+            marks = locate_problem(f.read(), context)
+        status = "done"
+    except Exception as error:
+        print(f"[marks] {case_id}/{filename}: {type(error).__name__}: {error}")
+        marks, status = [], "error"
+    with CASE_LOCK:
+        case = _load(case_id)
+        for e in case["events"]:
+            if e.get("type") == "capture_keyframe" and e.get("file") == filename:
+                e["marks"] = marks
+                e["marks_status"] = status
+        _save(case)
 
 
 class Status(BaseModel):
@@ -381,9 +433,21 @@ def create_summary(case_id: str):
 def report(case_id: str):
     """All data for the report page."""
     case = _load(case_id)
+    # Photos whose marks were never made (e.g. the server restarted): make them now, at most 4
+    missing = [e["file"] for e in case["events"] if e["type"] == "capture_keyframe" and e.get("file")
+               and e.get("marks_status") not in ("done", "running", "error")][:4]
+    for filename in missing:
+        _mark_frame(case_id, filename)
+    # Photos still being marked in the background: wait a little (max 12 s) so the report shows the boxes
+    deadline = time.time() + 12
+    while time.time() < deadline and any(e.get("marks_status") == "running" for e in case["events"]):
+        time.sleep(0.5)
+        case = _load(case_id)
+    if missing:
+        case = _load(case_id)
     keyframes = [
         {"file": e["file"], "caption": e["caption"], "time": e["time"],
-         "url": f"/case/{case_id}/frame/{e['file']}"}
+         "url": f"/case/{case_id}/frame/{e['file']}", "marks": e.get("marks", [])}
         for e in case["events"] if e["type"] == "capture_keyframe"
     ]
     return {
@@ -636,6 +700,10 @@ def api_summary(body: ApiSummary):
         case = _load(case_id)
         case["transcript"] = [line.model_dump() for line in body.transcript]
         _save(case)
+    # Mark the photos in the background while the summary is written (the report waits for them)
+    for e in case["events"]:
+        if e.get("type") == "capture_keyframe" and e.get("file") and e.get("marks_status") not in ("done", "running"):
+            threading.Thread(target=_mark_frame, args=(case_id, e["file"]), daemon=True).start()
     # The summary model gets the transcript as extra events (marked as spoken words, not checked facts).
     events = list(case["events"]) + [
         {"type": "user_said" if line.speaker == "user" else "ai_said", "text": line.text.strip()}
