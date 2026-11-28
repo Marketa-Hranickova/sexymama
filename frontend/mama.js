@@ -9,9 +9,9 @@
 
   // ---------- Data ----------
   const PERSONAS = {
-    default:   { name: "Mama",       short: "Mama",       tag: "Calm & clear",      quote: "“Okay, one step at a time.”",   theme: "#FFD84D" },
-    mama:      { name: "Sexy Mama",  short: "S. Mama",   tag: "Flirty & fabulous", quote: "“Ooh, confident grip, darling.”", theme: "#C8232C" },
-    daddy:     { name: "Sexy Daddy", short: "S. Daddy", tag: "Smooth & steady",   quote: "“Nice and easy, champ.”",        theme: "#242B48" },
+    default:   { name: "Default",    short: "Helper",     say: "your helper", tag: "Calm & clear",      quote: "“Okay, one step at a time.”" },
+    mama:      { name: "Sexy Mama",  short: "S. Mama",   tag: "Flirty & fabulous", quote: "“Ooh, confident grip, darling.”" },
+    daddy:     { name: "Sexy Daddy", short: "S. Daddy", tag: "Smooth & steady",   quote: "“Nice and easy, champ.”" },
   };
   const HAZARDS = {
     electrics: { label: "Water near electrics", sub: "sockets, switches, appliances", words: /electr|socket|plug|switch|appliance|cable|fuse|light|steckdose|strom/i,
@@ -25,16 +25,10 @@
   };
   const GENERIC_STOP = ["Stop the repair and keep away from the area.", "If it is safe, close the water valve.", "Call your landlord or a professional now."];
 
-  // ---------- Mascot (from the design) ----------
-  const FACE = {
-    default: '<path d="M21 52 Q50 30 79 52 L77 59 Q50 41 23 59 Z" fill="#C8232C" stroke="#242B48" stroke-width="2.5" stroke-linejoin="round"/><circle cx="38" cy="47" r="1.8" fill="#FFF8E6"/><circle cx="50" cy="42" r="1.8" fill="#FFF8E6"/><circle cx="62" cy="47" r="1.8" fill="#FFF8E6"/><path d="M78 50 L89 44 L87 54 Z" fill="#C8232C" stroke="#242B48" stroke-width="2" stroke-linejoin="round"/><path d="M78 54 L88 59 L80 63 Z" fill="#C8232C" stroke="#242B48" stroke-width="2" stroke-linejoin="round"/><path d="M35 66 q5 -6 10 0" stroke="#242B48" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M55 66 q5 -6 10 0" stroke="#242B48" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="33" cy="74" r="4.5" fill="#F2762E" opacity="0.6"/><circle cx="67" cy="74" r="4.5" fill="#F2762E" opacity="0.6"/><path d="M43 77 q7 7 14 0" stroke="#242B48" stroke-width="3" fill="none" stroke-linecap="round"/>',
-    mama: '<path d="M29 59 q9 -7 18 -1 l-1 6 q-8 6 -16 0 z" fill="#242B48"/><path d="M71 59 q-9 -7 -18 -1 l1 6 q8 6 16 0 z" fill="#242B48"/><path d="M46 60 h8" stroke="#242B48" stroke-width="2.5"/><path d="M33 60 l5 -2" stroke="#FFD84D" stroke-width="1.6" stroke-linecap="round"/><path d="M57 60 l5 -2" stroke="#FFD84D" stroke-width="1.6" stroke-linecap="round"/><path d="M41 76 q4.5 -3.5 9 0 q4.5 -3.5 9 0 q-9 8 -18 0 z" fill="#C8232C" stroke="#242B48" stroke-width="2" stroke-linejoin="round"/><circle cx="63" cy="72" r="1.4" fill="#242B48"/><path d="M80 24 L82.5 30 L89 32 L82.5 34 L80 40 L77.5 34 L71 32 L77.5 30 Z" fill="#FFD84D" stroke="#242B48" stroke-width="1.8" stroke-linejoin="round"/>',
-    daddy: '<path d="M28 57 h18 v4 q0 8 -9 8 q-9 0 -9 -8 z" fill="#242B48"/><path d="M54 57 h18 v4 q0 8 -9 8 q-9 0 -9 -8 z" fill="#242B48"/><path d="M46 58.5 h8" stroke="#242B48" stroke-width="2.5"/><path d="M56 50 q7 -4.5 14 0" stroke="#242B48" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M36 76 q7 -6 14 -1 q7 -5 14 1 q-7 5 -14 1 q-7 4 -14 -1 z" fill="#242B48"/><path d="M44 82 q6 3 12 0" stroke="#242B48" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M32 60 l5 -2" stroke="#F2762E" stroke-width="1.6" stroke-linecap="round"/>',
-  };
+  // ---------- Helper portraits (frontend/img/persona_*.jpg: Dana = Mama, Taylor = Sexy Mama, Frank = Sexy Daddy) ----------
   function mascot(persona, size) {
-    return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">` +
-      '<path d="M50 6 C50 6 18 44 18 64 A32 32 0 0 0 82 64 C82 44 50 6 50 6 Z" fill="#FFF8E6" stroke="#242B48" stroke-width="3.5" stroke-linejoin="round"/>' +
-      (FACE[persona] || FACE.default) + "</svg>";
+    const key = PERSONAS[persona] ? persona : "default";
+    return `<img class="face face-${key}" src="img/persona_${key}.jpg" width="${size}" height="${size}" alt="" decoding="async">`;
   }
   function paintMascots(root = document) {
     root.querySelectorAll(".mascot").forEach((m) => {
@@ -60,7 +54,8 @@
     const p = PERSONAS[state.persona];
     document.body.dataset.persona = state.persona;
     document.querySelector('meta[name="theme-color"]').content = "#FFFFFF";
-    document.querySelectorAll(".p-name").forEach((e) => { e.textContent = p.name; });
+    const spoken = p.say ? p.say.charAt(0).toUpperCase() + p.say.slice(1) : p.name;   // "Your helper" for Default
+    document.querySelectorAll(".p-name").forEach((e) => { e.textContent = spoken; });
     document.querySelectorAll(".p-short").forEach((e) => { e.textContent = p.short; });
     paintMascots();
   }
@@ -78,6 +73,7 @@
       const b = document.createElement("button");
       b.type = "button";
       b.className = "pick persona press";
+      b.dataset.personaCard = key;
       b.setAttribute("aria-pressed", String(on));
       b.innerHTML = `<span class="tile tile-${key}"><span class="mascot" data-persona="${key}" data-size="72"></span></span>
         <span class="p-text"><strong></strong><span class="tag"></span><span class="quote"></span></span>
@@ -85,7 +81,11 @@
       b.querySelector("strong").textContent = p.name;
       b.querySelector(".tag").textContent = p.tag;
       b.querySelector(".quote").textContent = p.quote;
-      b.onclick = () => { state.persona = key; save(); applyPersona(); renderPersonas(); playSample(key); };
+      b.onclick = () => {
+        state.persona = key; save(); applyPersona(); renderPersonas(); playSample(key);
+        const picked = $("personas").querySelector(`[data-persona-card="${key}"] .tile`);
+        if (picked) picked.classList.add("hello");
+      };
       box.append(b);
     });
     paintMascots(box);
@@ -122,7 +122,7 @@
     phase = "connecting";
     resetCall();
     $("connecting").hidden = false;
-    $("connecting-text").textContent = `Calling ${PERSONAS[state.persona].name}…`;
+    $("connecting-text").textContent = `Calling ${PERSONAS[state.persona].say || PERSONAS[state.persona].name}…`;
     $("cancel-call").hidden = false;
     show("call-screen");
   });
@@ -219,7 +219,6 @@
       showEmergency(true);
     } else {
       $("end-btn").click();                              // same as the Hang up button -> "Did it work?"
-      if (outcome === "solved") { $("towel").checked = true; $("towel").onchange(); }
     }
   }
 
@@ -322,8 +321,6 @@
     phase = "finished";
     clearInterval(tick);
     $("ended-line").textContent = `Call ended · ${$("call-timer").textContent}`;
-    $("towel").checked = false; $("yes-btn").disabled = true; $("towel-hint").hidden = false;
-    $("towel-label").classList.remove("on");
   });
   window.addEventListener("call:ended", () => {
     clearInterval(tick);
@@ -336,12 +333,6 @@
     }, 0);
   });
 
-  $("towel").onchange = () => {
-    const on = $("towel").checked;
-    $("yes-btn").disabled = !on;
-    $("towel-hint").hidden = on;
-    $("towel-label").classList.toggle("on", on);
-  };
 
   // ---------- Go ----------
   window.Mama = {

@@ -17,9 +17,10 @@ body {
   --bg: #FFFFFF; --on-bg: #242B48; --line: #242B48; --panel: #FFF8E6; --shadow: #242B48;
   --chip-bg: var(--drop); --chip-fg: var(--on-drop); --pip: var(--drop); --pip-fg: var(--on-drop);
 }
-body[data-persona="default"] { --drop: #FFD84D; --on-drop: #242B48; --drop-hl: #C8232C; --accent: #C8232C; --on-accent: #FFF8E6; --hl: #C8232C; }
+/* Helper colours come from the portraits: Dana orange, Taylor red, Frank yellow. Buttons stay red for everyone. */
+body[data-persona="default"] { --drop: #E8672A; --on-drop: #242B48; --drop-hl: #C8232C; --accent: #C8232C; --on-accent: #FFF8E6; --hl: #C8232C; }
 body[data-persona="mama"]    { --drop: #C8232C; --on-drop: #FFF8E6; --drop-hl: #FFD84D; --accent: #C8232C; --on-accent: #FFF8E6; --hl: #C8232C; }
-body[data-persona="daddy"]   { --drop: #242B48; --on-drop: #FFF8E6; --drop-hl: #F2762E; --accent: #F2762E; --on-accent: #242B48; --hl: #F2762E; }
+body[data-persona="daddy"]   { --drop: #FDCE3A; --on-drop: #242B48; --drop-hl: #C8232C; --accent: #C8232C; --on-accent: #FFF8E6; --hl: #C8232C; }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -76,6 +77,14 @@ h1.display { font-size: 44px; }
 .hl { color: var(--hl); text-shadow: 3px 3px 0 var(--shadow); }
 .wordmark { font-family: var(--display); font-size: 30px; line-height: 1; }
 .wordmark.sm { font-size: 22px; }
+
+/* Logo: "sexy" sticker + "mama" */
+.logo { display: inline-flex; align-items: center; gap: 2px; line-height: 1; color: var(--ink); }
+.logo-sexy { font-family: var(--body); font-weight: 900; font-style: italic; font-size: 15px; color: #FFF8E6; background: #C8232C;
+  border: 2.5px solid var(--ink); border-radius: 999px; padding: 3px 9px 4px; transform: rotate(-8deg); box-shadow: 2px 2px 0 var(--ink); }
+.logo-mama { font-family: var(--display); font-size: 30px; letter-spacing: -.01em; }
+.logo.sm .logo-sexy { font-size: 12px; padding: 2px 7px 3px; border-width: 2px; }
+.logo.sm .logo-mama { font-size: 22px; }
 .lede { margin: 0; font-size: 15px; }
 .label { margin: 0; font-weight: 800; font-size: 15px; letter-spacing: .08em; text-transform: uppercase; }
 
@@ -116,9 +125,44 @@ h1.display { font-size: 44px; }
   display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; }
 .hero p { margin: 0; font-size: 15px; }
 .hero .hl { color: #FFD84D; }
+.hero h1.display { font-size: clamp(32px, 9.2vw, 44px); line-height: .98; }
+
+/* Speech bubble over the crew */
+.crew { position: relative; width: 100%; padding-top: 46px; }
+.bubble { position: absolute; top: 0; right: -4px; max-width: 150px; padding: 6px 10px; border-radius: 14px 14px 14px 4px;
+  background: #FFF8E6; color: var(--ink); border: 2.5px solid var(--ink); box-shadow: 2px 2px 0 var(--ink);
+  font-size: 12.5px; font-weight: 800; line-height: 1.2; text-align: left; transform: rotate(3deg); z-index: 3;
+  animation: bubble .5s cubic-bezier(.3, 1.5, .5, 1) .5s both; }
+@keyframes bubble { from { opacity: 0; transform: rotate(3deg) translateY(8px) scale(.85); } to { opacity: 1; transform: rotate(3deg); } }
+
+/* What we help with (static stickers) + promises */
+.stickers { list-style: none; margin: 0 22px; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.stickers li { padding: 6px 12px; border: 2.5px solid var(--ink); border-radius: 999px; background: #FFF8E6; color: var(--ink);
+  font-size: 13px; font-weight: 800; box-shadow: 2px 2px 0 var(--ink); transform: rotate(-2deg); }
+.stickers li:nth-child(even) { background: #FFD84D; transform: rotate(2deg); }
+.stickers li:nth-child(3n) { background: #E8672A; color: #242B48; }
+.promises { list-style: none; margin: 0 22px; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; }
+.promises li { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 700; color: var(--ink); }
+.promises .i { width: 15px; height: 15px; color: #C8232C; stroke-width: 3.2; }
 .pulse { animation: pulse 1.6s ease-in-out infinite; }
 @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 .mascot { display: inline-block; line-height: 0; }
+
+/* Portraits */
+.face { display: block; object-fit: cover; border: 3px solid var(--ink); border-radius: 22%; box-shadow: 3px 3px 0 var(--ink); background: #fff; }
+.crew { display: flex; align-items: flex-end; justify-content: center; padding: 4px 0 6px; }
+.crew-side { margin: 0 -12px; position: relative; z-index: 1; }
+.crew-mid { position: relative; z-index: 2; }
+.crew-left { transform: rotate(-7deg) translateY(6px); }
+.crew-right { transform: rotate(7deg) translateY(6px); }
+.crew .face { animation: float 3.8s ease-in-out infinite; }
+.crew-left .face { animation-delay: -1.2s; } .crew-right .face { animation-delay: -2.4s; }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.ringing { position: relative; display: inline-block; }
+.ringing::before, .ringing::after { content: ""; position: absolute; inset: -6px; border-radius: 26%; border: 3px solid var(--cream); opacity: 0; animation: ringout 1.8s ease-out infinite; }
+.ringing::after { animation-delay: .9s; }
+@keyframes ringout { from { transform: scale(.92); opacity: .8; } to { transform: scale(1.3); opacity: 0; } }
+.ringing .face { border-color: var(--cream); box-shadow: none; }
 
 /* Stepper */
 .stepper { display: flex; align-items: center; gap: 12px; }
@@ -143,8 +187,12 @@ h1.display { font-size: 44px; }
 
 .personas { display: flex; flex-direction: column; gap: 12px; }
 .persona { display: flex; align-items: center; gap: 14px; min-height: 112px; padding: 10px 16px 10px 10px; border-radius: 22px; }
-.tile { flex: 0 0 auto; width: 88px; height: 88px; border-radius: 18px; border: 3px solid var(--ink); display: inline-flex; align-items: center; justify-content: center; }
-.tile-default { background: #FFD84D; } .tile-mama { background: #C8232C; } .tile-daddy { background: #242B48; }
+.tile { flex: 0 0 auto; width: 88px; height: 88px; border-radius: 18px; border: 3px solid var(--ink); display: inline-flex; align-items: center; justify-content: center; overflow: hidden; }
+.tile-default { background: #E8672A; } .tile-mama { background: #C8232C; } .tile-daddy { background: #FDCE3A; }
+.tile .mascot, .tile .face { width: 100%; height: 100%; }
+.tile .face { border: 0; border-radius: 0; box-shadow: none; }
+.tile.hello .face { animation: hello .6s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes hello { 0% { transform: scale(.9) rotate(-4deg); } 100% { transform: none; } }
 .p-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .p-text strong { font-family: var(--display); font-weight: 400; font-size: 20px; line-height: 1.05; text-transform: uppercase; }
 .p-text .tag { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
@@ -174,6 +222,9 @@ h1.display { font-size: 44px; }
 .pip { position: absolute; top: 12px; right: 12px; width: 96px; height: 122px; border-radius: 18px; border: 3px solid var(--ink);
   background: var(--pip); box-shadow: 3px 3px 0 var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; overflow: hidden; }
 .pip-face { position: relative; width: 66px; height: 66px; display: flex; align-items: center; justify-content: center; }
+.pip-face .face { width: 62px; height: 62px; border-radius: 50%; border-width: 2.5px; box-shadow: none; }
+body.speaking .pip-face .face { animation: talk .45s ease-in-out infinite alternate; }
+@keyframes talk { from { transform: translateY(0) rotate(0); } to { transform: translateY(-2px) rotate(-2deg); } }
 .ring { position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--pip-fg); opacity: 0; }
 body.speaking .ring { animation: ring 1.4s ease-out infinite; }
 @keyframes ring { from { transform: scale(.85); opacity: .9; } to { transform: scale(1.25); opacity: 0; } }
@@ -250,14 +301,7 @@ body.speaking .eq span { animation: bar .8s ease-in-out infinite alternate; }
 /* Did it work? */
 .again-btn { width: 100%; }
 .ended { display: flex; align-items: center; gap: 10px; }
-.towel-card { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 20px; border: 3px solid var(--line);
-  background: var(--cream); color: var(--ink); box-shadow: 4px 4px 0 var(--line); }
-.towel-row { display: flex; gap: 12px; align-items: flex-start; }
-.towel-row p { margin: 2px 0 0; font-size: 14px; }
-.towel-check { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 999px; background: #fff;
-  border: 2px solid var(--ink); font-weight: 700; font-size: 15px; cursor: pointer; }
-.towel-check.on { background: var(--yellow); }
-.towel-check input { width: 20px; height: 20px; margin: 0; accent-color: var(--ink); }
+.ended .face { width: 52px; height: 52px; box-shadow: 2px 2px 0 var(--ink); }
 
 /* Loading + report: a plain document, the same for every persona */
 .doc-bg { background: #E4E5EA; color: #1A1A1A; }
@@ -337,6 +381,7 @@ body.speaking .eq span { animation: bar .8s ease-in-out infinite alternate; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pulse, .blink, .flash, .pop, .spinner, body.speaking .ring, body.speaking .eq span { animation: none; }
+  .pulse, .blink, .flash, .pop, .spinner, body.speaking .ring, body.speaking .eq span,
+  .bubble, .crew .face, .ringing::before, .ringing::after, body.speaking .pip-face .face, .tile.hello .face { animation: none; }
   .press { transition: none; }
 }
