@@ -624,6 +624,10 @@ def api_tool(body: ToolCall):
         _add_event(case_id, {"type": "step_shown", "step_id": step["id"], "text": step["text"]})
         return {"result": "Card shown. If you already said this step, do NOT say it again; just wait for the user. "
                           "Otherwise say it once, briefly. Never mention the card, the tool or the step ID."}
+    elif body.name == "end_call":  # C: the app hangs up after the AI's goodbye
+        outcome = a.get("outcome") if a.get("outcome") in ("solved", "plumber", "emergency", "user_asked") else "user_asked"
+        _add_event(case_id, {"type": "end_call", "outcome": outcome})
+        return {"result": "The app hangs up after your next sentence. Say one short goodbye now. Do not call any other tool."}
     else:
         return {"result": f"unknown tool {body.name}"}
     if body.name in ("log_finding", "capture_keyframe"):
@@ -672,7 +676,8 @@ def _basic_summary(case: dict, events: list) -> dict:
                 "user_action": lambda: f"Tenant did: {e.get('what', '')}",
                 "capture_keyframe": lambda: f"Photo: {e.get('caption', '')}",
                 "escalate_safety": lambda: f"Safety stop: {e.get('reason', '')}",
-                "user_decision": lambda: f"Tenant decided: {e.get('status', '')}"}.get(t)
+                "user_decision": lambda: f"Tenant decided: {e.get('status', '')}",
+                "end_call": lambda: f"Call ended ({e.get('outcome', '')})"}.get(t)
         if text:
             timeline.append({"time": e.get("time", ""), "event": text()})
     return {

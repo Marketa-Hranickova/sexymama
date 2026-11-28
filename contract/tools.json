@@ -35,5 +35,12 @@
     "parameters": {
       "step_id": "playbook_step"
     }
+  },
+  {
+    "name": "end_call",
+    "description": "Hang up the call. Use it when the problem is solved, when the user wants to stop, or after the user chose plumber or emergency",
+    "parameters": {
+      "outcome": "solved|plumber|emergency|user_asked"
+    }
   }
 ]

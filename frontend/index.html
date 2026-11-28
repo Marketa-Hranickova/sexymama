@@ -28,6 +28,10 @@
     <div class="pad stack">
       <button type="button" class="btn btn-main press" id="go-persona">Start <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       <p class="small center">Ends with a simple report you can send to your landlord or plumber.</p>
+      <button type="button" class="btn-emergency press" id="emergency-btn">
+        <svg class="i" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
+        Emergency? Water everywhere
+      </button>
     </div>
   </main>
 
@@ -63,7 +67,7 @@
           <span class="timer" id="call-timer">0:00</span>
           <span class="reconnect" id="reconnect" hidden>Reconnecting…</span>
         </div>
-        <span class="cam-label voice-hint"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4"/></svg>Say “Mama, photo” or “Mama, hang up”</span>
+        <span class="cam-label voice-hint"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4"/></svg>Say “Mama, hang up” any time</span>
         <div class="pip" aria-hidden="true">
           <div class="pip-face"><span class="ring"></span><span class="mascot" data-size="62"></span></div>
           <span class="pip-name"><span class="p-short">Mama</span><span class="eq"><span></span><span></span><span></span></span></span>
@@ -122,8 +126,28 @@
     <p class="strong">No more repair steps. Do this instead:</p>
     <ol class="stop-steps" id="stop-steps"></ol>
     <div class="grow"></div>
+    <a class="btn btn-call press display-btn" id="stop-call" href="tel:112"><svg class="i" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg><span id="stop-call-label">Call emergency 112</span></a>
     <button type="button" class="btn btn-cream press display-btn" id="stop-report">Make a report for the pro</button>
     <button type="button" class="btn-line" id="stop-restart">Start another call</button>
+  </section>
+
+  <!-- ============ EMERGENCY (C): no AI, just what to do and who to call ============ -->
+  <section id="emergency-screen" class="screen stop scroll pad-all" role="alert" hidden>
+    <h1 class="display stop-h">Help<br>now.</h1>
+    <p class="stop-sub">Water everywhere? Do this first.</p>
+    <ol class="stop-steps">
+      <li><span class="n">1</span><span>Keep away from sockets, switches and anything plugged in near the water.</span></li>
+      <li><span class="n">2</span><span>Close the main water valve, only if you can reach it without standing in water near electrics.</span></li>
+      <li><span class="n">3</span><span>Call for help, then tell your landlord.</span></li>
+    </ol>
+    <div class="call-grid">
+      <a class="btn btn-call press" href="tel:122"><strong>122</strong><span>Fire brigade · flooding</span></a>
+      <a class="btn btn-call press" href="tel:112"><strong>112</strong><span>Emergency</span></a>
+      <a class="btn btn-call press" href="tel:128"><strong>128</strong><span>Gas smell</span></a>
+    </div>
+    <div class="grow"></div>
+    <button type="button" class="btn btn-cream press display-btn" id="emergency-report" hidden>Make a report for the pro</button>
+    <button type="button" class="btn-line" id="emergency-back">Back to start</button>
   </section>
 
   <!-- ============ DID IT WORK? (C; report.js saves the tap) ============ -->
@@ -177,7 +201,8 @@
   <script src="eleven.js"></script>
   <script src="app.js"></script>
   <script src="frame_marks.js"></script>
-  <script src="report.js?v=2"></script>
+  <script src="impact.js"></script>
+  <script src="report.js?v=3"></script>
   <script src="mama.js?v=2"></script>
   <script src="safety_net.js"></script>
   <script src="context.js?v=2"></script>

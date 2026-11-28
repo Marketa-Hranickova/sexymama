@@ -187,33 +187,56 @@
   }
   $("snap-btn").onclick = () => takePhoto();
 
-  // ---------- Hands-free voice commands ----------
-  // Uses the transcript of what the user says (call:user-text), no extra microphone.
-  // "Mama, photo" / "take a picture" -> photo.  "Mama, hang up" / "end the call" -> hang up.
-  // Transcript chunks can split words ("Ma" + "ma, pho" + "to"), so we match on the text without spaces.
-  const VOICE = [
-    { name: "photo",  re: /(take|snap)(a|the)?(photo|picture|pic)|(mama|mamma|mom|mum)(photo|picture|pic|snap)|mama(mach)?(ein)?foto/ },
-    { name: "hangup", re: /hang(it)?up|end(the|this)?call|(mama|mamma)(bye|stopthecall)|auflegen/ },
-  ];
-  let heard = "", lastCommand = 0;
-  function voiceCommand(chunk) {
-    if (phase !== "live") return;
-    heard = (heard + chunk).toLowerCase().replace(/[^a-zäöüß]+/g, "").slice(-60);
-    if (Date.now() - lastCommand < 4000) { heard = ""; return; }   // one command at a time
-    const cmd = VOICE.find((c) => c.re.test(heard));
-    if (!cmd) return;
-    lastCommand = Date.now();
-    heard = "";
-    if (cmd.name === "photo") {
-      toast("You said “photo”.");
-      takePhoto("Photo you asked for");
+
+  // ---------- The AI hangs up (tool end_call, see the prompt "Ending the call") ----------
+  // outcome: solved | user_asked -> "Did it work?"  ·  plumber -> report  ·  emergency -> emergency screen
+  let endOutcome = null, endTimer = null;
+  window.addEventListener("call:tool", (e) => {
+    const { name, args } = e.detail || {};
+    if (name !== "end_call" || phase !== "live") return;
+    endOutcome = (args && args.outcome) || "user_asked";
+    clearTimeout(endTimer);
+    endTimer = setTimeout(hangUpNow, 12000);           // in case the goodbye never finishes
+  });
+  // Wait until the goodbye has been said, then hang up
+  window.addEventListener("call:turn-complete", () => {
+    if (!endOutcome) return;
+    clearTimeout(endTimer);
+    endTimer = setTimeout(hangUpNow, 3000);
+  });
+  function hangUpNow() {
+    const outcome = endOutcome;
+    endOutcome = null;
+    clearTimeout(endTimer);
+    if (phase !== "live" || !outcome) return;
+    if (outcome === "plumber") {
+      phase = "finished";
+      if (window.Engine) Engine.stop();
+      window.Report.finishWith(sessionId, transcript, "not_solved");
+    } else if (outcome === "emergency") {
+      phase = "stopped";
+      if (window.Engine) Engine.stop();
+      showEmergency(true);
     } else {
-      toast("You said “hang up”.");
-      $("end-btn").click();                              // same as the Hang up button
+      $("end-btn").click();                              // same as the Hang up button -> "Did it work?"
+      if (outcome === "solved") { $("towel").checked = true; $("towel").onchange(); }
     }
   }
-  window.addEventListener("call:user-text", (e) => voiceCommand((e.detail && e.detail.text) || ""));
-  window.addEventListener("call:ai-text", () => { heard = ""; });
+
+  // ---------- Emergency screen (welcome button, or the AI after "is this an emergency?") ----------
+  let emergencyCase = false;
+  function showEmergency(fromCall) {
+    emergencyCase = !!fromCall;
+    $("emergency-report").hidden = !fromCall;
+    show("emergency-screen");
+  }
+  $("emergency-btn").onclick = () => showEmergency(false);
+  $("emergency-report").onclick = () => {
+    if (!emergencyCase) return;
+    phase = "finished";
+    window.Report.finishWith(sessionId, transcript, "not_solved");
+  };
+  $("emergency-back").onclick = () => { if (window.Engine && Engine.running) Engine.stop(); phase = "idle"; show("welcome-screen"); };
 
   // ---------- Safety ----------
   function hazardFrom(text) {
@@ -232,6 +255,9 @@
       li.lastChild.textContent = text;
       ol.append(li);
     });
+    const gas = key === "gas";
+    $("stop-call").href = gas ? "tel:128" : "tel:112";
+    $("stop-call-label").textContent = gas ? "Call gas emergency 128" : "Call emergency 112";
     show("safety-screen");
     // Danger: the call is dropped at once. No more repair talk, the stop screen says what to do.
     if (window.Engine && Engine.running) Engine.stop();
