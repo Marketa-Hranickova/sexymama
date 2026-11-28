@@ -238,6 +238,15 @@ body.speaking .eq span { animation: bar .8s ease-in-out infinite alternate; }
   display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; }
 .stop .btn-cream { border-color: var(--ink); box-shadow: 4px 4px 0 var(--ink); min-height: 58px; font-size: 16px; }
 
+/* Emergency + call buttons */
+.btn-emergency { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; border-radius: 999px;
+  border: 3px solid var(--red); background: #fff; color: var(--red); font-weight: 800; font-size: 16px; }
+.btn-call { background: var(--yellow); color: var(--ink); border-color: var(--ink); box-shadow: 4px 4px 0 var(--ink); text-decoration: none; }
+.call-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.call-grid .btn-call { flex-direction: column; gap: 2px; min-height: 76px; border-radius: 18px; padding: 6px; text-align: center; }
+.call-grid strong { font-family: var(--display); font-weight: 400; font-size: 26px; line-height: 1; }
+.call-grid span { font-size: 12px; font-weight: 700; line-height: 1.15; }
+
 /* Did it work? */
 .again-btn { width: 100%; }
 .ended { display: flex; align-items: center; gap: 10px; }
@@ -271,6 +280,11 @@ body.speaking .eq span { animation: bar .8s ease-in-out infinite alternate; }
 .pill { border-radius: 4px; padding: 2px 8px; font-size: 12px; font-weight: 700; border: 1px solid #C9CBD2; background: #F5F5F7; color: #333; }
 .urgency-high { background: #C8232C; border-color: #C8232C; color: #fff; }
 .urgency-medium { background: #FFD84D; border-color: #E0B92C; color: #242B48; }
+.money { padding: 12px 14px; border-radius: 6px; border: 2px solid #1A1A1A; }
+.money p { margin: 0; }
+.money-big { font-size: 22px; font-weight: 800; }
+.money-saved { background: #FFD84D; }
+.money-check { background: #F5F5F7; }
 .safety-note { border: 2px solid #C8232C; border-radius: 6px; padding: 10px 12px; }
 .safety-note h2 { margin: 0 0 4px; font-size: 14px; color: #C8232C; }
 .safety-note p { margin: 0; }
