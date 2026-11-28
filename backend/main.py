@@ -105,6 +105,16 @@ app = FastAPI(title="AI Plumber")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 
+@app.middleware("http")
+async def always_fresh_app(request, call_next):
+    """Browsers must re-check the app files on every visit (fast: 304 if unchanged),
+    so a new deploy shows up at once and old cached JS/CSS never mixes with new HTML."""
+    response = await call_next(request)
+    if request.url.path.startswith("/app"):
+        response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
 # ---------- small helpers ----------
 
 # Tool calls can arrive at the same time (A's engine runs them in parallel, plus the camera check).
