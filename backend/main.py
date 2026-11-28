@@ -16,7 +16,8 @@ import uuid
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from google import genai
 from pydantic import BaseModel
 from typing import Literal, Optional
@@ -150,6 +151,9 @@ def token():
                         # and they are not dropped when the session opens.
                         "system_instruction": system_prompt,
                         "tools": [{"function_declarations": _function_declarations(tools)}],
+                        # Text transcripts of what the user and the AI say (for captions and the summary)
+                        "input_audio_transcription": {},
+                        "output_audio_transcription": {},
                     },
                 },
             }
@@ -303,3 +307,15 @@ def get_frame(case_id: str, filename: str):
     if not os.path.exists(path):
         raise HTTPException(404, "Frame not found")
     return FileResponse(path, media_type="image/jpeg")
+
+
+# ---------- frontend ----------
+# Serve the frontend/ folder at /app, so ONE address (also through a tunnel) gives
+# the phone both the pages and the API. Pages can call the API with relative URLs, e.g. fetch("/health").
+FRONTEND_DIR = os.path.join(HERE, "..", "frontend")
+app.mount("/app", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
+
+
+@app.get("/")
+def root():
+    return RedirectResponse("/app/")
