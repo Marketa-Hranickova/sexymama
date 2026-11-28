@@ -141,6 +141,56 @@
       "title": "US EPA WaterSense: Fix a Leak Week family fact sheet",
       "url": "https://www.epa.gov/sites/production/files/2017-02/documents/ws-ourwater-falw-family-fact-sheet.pdf",
       "license": "US government work (public domain)"
+    },
+    "ifixit_toilet": {
+      "title": "iFixit: How to Unclog a Toilet",
+      "url": "https://www.ifixit.com/Guide/How+to+Unclog+a+Toilet/125143",
+      "license": "CC BY-NC-SA 3.0"
+    },
+    "toh_toilet": {
+      "title": "This Old House: How to Unclog a Toilet",
+      "url": "https://www.thisoldhouse.com/bathrooms/how-to-unclog-a-toilet",
+      "license": ""
+    },
+    "hunker_fill": {
+      "title": "Hunker: How To Adjust A Toilet Fill Valve",
+      "url": "https://www.hunker.com/13726692/how-to-adjust-a-toilet-fill-valve",
+      "license": ""
+    },
+    "homedepot_toilet": {
+      "title": "Home Depot: Common Toilet Problems You Can Easily Fix",
+      "url": "https://www.homedepot.com/c/ah/common-toilet-problems-you-can-easily-fix/9ba683603be9fa5395fab9016d0b3c6",
+      "license": ""
+    },
+    "toom_unterputz": {
+      "title": "toom: Unterputzspülkasten reparieren",
+      "url": "https://toom.de/selbermachen/bad-sanitaer/toiletten-bidets-urinale/unterputzspuelkasten-reparieren/",
+      "license": ""
+    },
+    "hansgrohe_shower": {
+      "title": "hansgrohe: Care tips for showers (descaling)",
+      "url": "https://www.hansgrohe.com/bath/guide/care-and-service/care-tips-for-showers",
+      "license": ""
+    },
+    "hansgrohe_faq": {
+      "title": "hansgrohe: Product cleaning tips (FAQ)",
+      "url": "https://www.hansgrohe.co.uk/service/faq/cleaning-maintenance",
+      "license": ""
+    },
+    "columbus_frozen": {
+      "title": "City of Columbus: What to do if your pipes freeze",
+      "url": "https://www.columbus.gov/Services/Columbus-Water-Power/About-Columbus-Water-Power/The-Division-of-Water/Water-Resources-for-Customers/Meter-Reading-Bill-Calculation/Locating-a-Water-Meter-Emergency-Service-Valve",
+      "license": "US government page"
+    },
+    "toh_frozen": {
+      "title": "This Old House: How to unfreeze pipes",
+      "url": "https://www.thisoldhouse.com/plumbing/how-to-unfreeze-pipes",
+      "license": ""
+    },
+    "angi_frozen": {
+      "title": "Angi: What to do if your pipes freeze",
+      "url": "https://www.angi.com/articles/plumbing-prep-plunging-temps.htm",
+      "license": ""
     }
   },
   "steps": [
@@ -290,6 +340,53 @@
       "reviewed_by": "",
       "text_de": "Test auf versteckte Lecks: Notieren Sie den Wasserzählerstand, verwenden Sie zwei Stunden lang kein Wasser und lesen Sie ihn dann erneut ab. Hat er sich verändert, gibt es wahrscheinlich ein verstecktes Leck.",
       "own_rule_de": "Nur wenn der Wasserzähler in der Wohnung und leicht erreichbar ist; niemals verplombte Zählerkästen öffnen. Dauert zwei Stunden, also nach dem Anruf machen."
+    },
+    {
+      "id": "plunger_toilet",
+      "level": 2,
+      "text": "Do not flush again. Make sure the bowl is about half full of water, so the rubber cup of a toilet plunger is completely under water. Press it firmly over the drain hole. Push down slowly at first (the cup is full of air), then plunge firmly several times; pulling up matters as much as pushing.",
+      "sources": [
+        "ifixit_toilet",
+        "toh_toilet"
+      ],
+      "own_rule": "only with a toilet plunger (cup with a flange); stop if the water rises towards the rim",
+      "reviewed_by": "",
+      "text_de": "Nicht erneut spülen. Die Schüssel sollte etwa halb voll Wasser sein, damit die Gummiglocke der Saugglocke ganz unter Wasser ist. Fest über die Abflussöffnung drücken. Zuerst langsam drücken (in der Glocke ist Luft), dann mehrmals kräftig pümpeln; das Hochziehen ist genauso wichtig wie das Drücken.",
+      "own_rule_de": "Nur mit einer WC-Saugglocke (mit Kragen); aufhören, wenn das Wasser Richtung Rand steigt."
+    },
+    {
+      "id": "fill_level_look",
+      "level": 1,
+      "text": "Only if the cistern lid can be lifted: look inside without touching anything. Does water run into the open tube in the middle (the overflow tube)? Then the water level is set too high. Report it; do not adjust parts.",
+      "sources": [
+        "hunker_fill",
+        "homedepot_toilet"
+      ],
+      "reviewed_by": "",
+      "text_de": "Nur wenn sich der Spülkastendeckel abheben lässt: hineinschauen, ohne etwas zu berühren. Läuft Wasser in das offene Rohr in der Mitte (Überlaufrohr)? Dann ist der Wasserstand zu hoch eingestellt. Melden, keine Teile verstellen."
+    },
+    {
+      "id": "concealed_watch",
+      "level": 1,
+      "text": "Concealed cistern (only a flush plate on the wall): flush once and watch the bowl. Water running right after the flush points to the flush valve; water starting only when the cistern is nearly full points to the fill valve. Tell me what you see; do not open the wall panel.",
+      "sources": [
+        "toom_unterputz"
+      ],
+      "reviewed_by": "",
+      "text_de": "Unterputzspülkasten (nur eine Drückerplatte an der Wand): einmal spülen und die Schüssel beobachten. Läuft das Wasser direkt nach dem Spülen weiter, deutet das auf das Ablaufventil; beginnt es erst, wenn der Kasten fast voll ist, deutet das auf das Füllventil. Sagen Sie mir, was Sie sehen; die Wandabdeckung nicht öffnen."
+    },
+    {
+      "id": "shower_descale",
+      "level": 1,
+      "text": "Weak or uneven shower spray: unscrew the hand shower from the hose by hand and put the head into a bowl with a mild citric acid cleaner for a few minutes. Then rinse it inside and out with clean water. If the nozzles are soft rubber, rub them with your fingers. No steam cleaner, no vinegar or other strong cleaners.",
+      "sources": [
+        "hansgrohe_shower",
+        "hansgrohe_faq"
+      ],
+      "own_rule": "only if the hand shower unscrews from the hose by hand",
+      "reviewed_by": "",
+      "text_de": "Schwacher oder ungleichmäßiger Duschstrahl: die Handbrause von Hand vom Schlauch abschrauben und den Kopf einige Minuten in eine Schüssel mit mildem Zitronensäure-Reiniger legen. Danach innen und außen mit klarem Wasser abspülen. Sind die Düsen aus weichem Gummi, mit den Fingern abreiben. Keinen Dampfreiniger, keinen Essig und keine scharfen Reiniger verwenden.",
+      "own_rule_de": "Nur wenn sich die Handbrause von Hand vom Schlauch abschrauben lässt."
     }
   ],
   "problems": [
@@ -344,6 +441,7 @@
       "title": "Toilet keeps running",
       "steps": [
         "dye_test",
+        "fill_level_look",
         "cistern_check"
       ],
       "hand_over": "still running, or a concealed cistern (only a flush plate on the wall)"
@@ -375,6 +473,30 @@
         "meter_test"
       ],
       "hand_over": "source not found or not covered here"
+    },
+    {
+      "id": "blocked_toilet",
+      "title": "Blocked toilet, water not draining",
+      "steps": [
+        "plunger_toilet"
+      ],
+      "hand_over": "still blocked after about a minute of plunging, water rising to the rim, or several fixtures blocked at once"
+    },
+    {
+      "id": "concealed_cistern",
+      "title": "Toilet keeps running, only a flush plate on the wall",
+      "steps": [
+        "concealed_watch"
+      ],
+      "hand_over": "always (the parts are behind the wall); the finding tells the plumber which part to bring"
+    },
+    {
+      "id": "weak_shower",
+      "title": "Weak or uneven shower spray",
+      "steps": [
+        "shower_descale"
+      ],
+      "hand_over": "still weak after descaling, or weak at several taps"
     }
   ],
   "not_allowed": [
@@ -422,6 +544,15 @@
       "text": "No gas or electrical work, no cutting, gluing or soldering pipes, nothing inside walls or behind tiles.",
       "sources": [],
       "own_rule": "Our rule for tenants guided by an AI."
+    },
+    {
+      "id": "frozen_pipe",
+      "text": "Frozen pipe: never use an open flame or boiling water, and no heat on one spot. Close the shut-off valve if possible and hand over to a plumber.",
+      "sources": [
+        "columbus_frozen",
+        "toh_frozen",
+        "angi_frozen"
+      ]
     }
   ],
   "safety_sources": {
