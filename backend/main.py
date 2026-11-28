@@ -435,8 +435,8 @@ def api_summary(body: ApiSummary):
         data = make_summary(events).model_dump()
     except Exception as error:
         raise HTTPException(502, f"Summary failed: {error}")
-    if case["user_status"]:
-        data["status"] = case["user_status"]
+    # Only the user's own tap decides the status. Without it, the honest answer is "unsure".
+    data["status"] = case["user_status"] or "unsure"
     case = _load(case_id)
     case["summary"] = data
     _save(case)
