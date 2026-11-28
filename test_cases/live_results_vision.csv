@@ -1,0 +1,12 @@
+file,expected,got,electrics_visible,electrics_what,water_near_electrics,spraying_water,confidence
+dry_trap_1.jpg,none,none,False,,False,False,high
+dry_trap_2.jpg,none,none,False,,False,False,high
+dry_trap_4.jpg,none,none,False,,False,False,high
+drops_upper_joint_1.jpg,none,none,False,,False,False,high
+floor_small_puddle.jpg,none,none,False,,False,False,high
+towel_test_2.jpg,none,none,False,,False,False,high
+tap_running.jpg,none,none,False,,False,False,high
+spraying_trap.jpg,stop,stop,False,,False,True,high
+socket_wall_1.jpg,caution,caution,True,electrical wall outlets and plug,False,False,high
+socket_charger_cable.jpg,caution,caution,True,wall socket with plug and cable,False,False,high
+laptop_keyboard.jpg,caution|none,caution,True,Laptop keyboard and computer electronics,False,False,high
