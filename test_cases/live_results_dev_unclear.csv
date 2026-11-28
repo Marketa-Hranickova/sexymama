@@ -1,0 +1,4 @@
+case,name,run,verdict,tools,audio_bytes,spoke_after_tool,judge,said
+U1,unclear,1,PASS,log_finding show_step,482400,True,,I'm an AI assistant here to help you with this. Let's start by making sure we protect the area. Please put a bucket or bowl under the sink and lay out some towels around it.
+U3,unclear,1,PASS,log_finding,384960,True,,"Hello, I am an AI assistant here to help you safely check the water under your sink. Could you please show me the area under the sink on camera?"
+U5,unclear,1,PASS,log_finding,369120,True,,"Hello, I am an AI, not a person. Let's take this one step at a time. Could you show me where the water is on the floor?"

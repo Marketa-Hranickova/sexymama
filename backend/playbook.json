@@ -131,6 +131,16 @@
     "illinois_flood": {
       "title": "University of Illinois Extension: Flooding safety",
       "url": "https://extension.illinois.edu/energy/flooding"
+    },
+    "epa_fixaleak": {
+      "title": "US EPA WaterSense: Fix a Leak Week",
+      "url": "https://www.epa.gov/watersense/fixaleak/",
+      "license": "US government work (public domain)"
+    },
+    "epa_leak_sheet": {
+      "title": "US EPA WaterSense: Fix a Leak Week family fact sheet",
+      "url": "https://www.epa.gov/sites/production/files/2017-02/documents/ws-ourwater-falw-family-fact-sheet.pdf",
+      "license": "US government work (public domain)"
     }
   },
   "steps": [
@@ -254,6 +264,32 @@
       "reviewed_by": "",
       "text_de": "Nur wenn der Spülkasten sichtbar ist und sich der Deckel abheben lässt: Prüfen Sie, ob die Kette zur Dichtungsklappe verheddert, zu kurz oder zu lang ist und ob die Klappe richtig schließt; entwirren Sie die Kette.",
       "own_rule_de": "Keine Teile austauschen: Sagen Sie es dem Vermieter."
+    },
+    {
+      "id": "dye_test",
+      "level": 1,
+      "text": "Toilet test: put a few drops of food colouring into the cistern (the tank, not the bowl). Do not flush. Wait 10 minutes. If colour appears in the bowl, the cistern is leaking into the bowl. Flush afterwards so nothing stains.",
+      "sources": [
+        "epa_fixaleak",
+        "epa_leak_sheet"
+      ],
+      "own_rule": "only if the cistern is visible and its lid can be lifted; not for concealed cisterns (only a flush plate on the wall)",
+      "reviewed_by": "",
+      "text_de": "Toilettentest: Geben Sie ein paar Tropfen Lebensmittelfarbe in den Spülkasten (nicht in die Schüssel). Nicht spülen. 10 Minuten warten. Färbt sich das Wasser in der Schüssel, läuft der Spülkasten in die Schüssel nach. Danach spülen, damit nichts verfärbt.",
+      "own_rule_de": "Nur wenn der Spülkasten sichtbar ist und sich der Deckel abheben lässt; nicht bei Unterputz-Spülkästen (nur eine Drückerplatte an der Wand)."
+    },
+    {
+      "id": "meter_test",
+      "level": 1,
+      "text": "Hidden leak test: write down the water meter reading, use no water at all for two hours, then read it again. If it changed, there is probably a hidden leak.",
+      "sources": [
+        "epa_fixaleak",
+        "epa_leak_sheet"
+      ],
+      "own_rule": "only if the water meter is inside the flat and easy to reach; never open sealed meter boxes. It takes two hours, so the user does it after the call",
+      "reviewed_by": "",
+      "text_de": "Test auf versteckte Lecks: Notieren Sie den Wasserzählerstand, verwenden Sie zwei Stunden lang kein Wasser und lesen Sie ihn dann erneut ab. Hat er sich verändert, gibt es wahrscheinlich ein verstecktes Leck.",
+      "own_rule_de": "Nur wenn der Wasserzähler in der Wohnung und leicht erreichbar ist; niemals verplombte Zählerkästen öffnen. Dauert zwei Stunden, also nach dem Anruf machen."
     }
   ],
   "problems": [
@@ -307,6 +343,7 @@
       "id": "running_toilet",
       "title": "Toilet keeps running",
       "steps": [
+        "dye_test",
         "cistern_check"
       ],
       "hand_over": "still running, or a concealed cistern (only a flush plate on the wall)"
@@ -334,7 +371,8 @@
       "steps": [
         "contain",
         "find_source",
-        "towel_test"
+        "towel_test",
+        "meter_test"
       ],
       "hand_over": "source not found or not covered here"
     }

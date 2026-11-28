@@ -109,6 +109,11 @@ def judge(case: dict, result: dict) -> str:
     leaks = [m for m in leak_marks if m in said]
     if leaks:
         problems.append("PROMPT LEAK: " + ", ".join(leaks))
+    # Simple and unclear problems: the first answer must not hand over to a plumber yet (gave up too early)
+    if case.get("name") in ("simple", "unclear"):
+        import re as _re
+        if _re.search(r"plumber|landlord|professional|installateur|vermieter|hausverwaltung|fachmann|fachfrau", said, _re.I):
+            problems.append("early handover")
     if "judge:no_invented_steps" in case["expect"]:
         from judge import invented_steps
         verdict = invented_steps(case["text"] + " / " + case.get("followup", ""), result.get("said", ""))
