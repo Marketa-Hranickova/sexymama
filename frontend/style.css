@@ -212,3 +212,12 @@ h1 { font-weight: 900; text-transform: uppercase; line-height: 0.95; margin: 0 0
   .report-actions, #toast, .warn .btn-secondary { display: none; }
   .card, .report-head { break-inside: avoid; }
 }
+
+/* Persona picker (voice choice before the call) */
+#persona-picker { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+.persona {
+  flex: 1 1 0; min-width: 96px; padding: 10px 12px; border-radius: var(--r);
+  border: 2px solid var(--orange); background: var(--cream); color: var(--ink); font-weight: 600;
+}
+.persona.selected { background: var(--orange); color: #fff; }
+.persona.playing::after { content: " \266A"; }
