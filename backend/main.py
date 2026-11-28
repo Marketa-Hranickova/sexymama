@@ -161,7 +161,7 @@ def token():
     except Exception as error:  # never include the key in the message
         raise HTTPException(502, f"Token creation failed: {type(error).__name__}: {error}")
 
-    return {"token": created.name, "model": live_model, "api_version": "v1beta"}
+    return {"token": created.name, "model": live_model, "api_version": token_api_version or "v1beta"}
 
 
 # ---------- cases ----------
