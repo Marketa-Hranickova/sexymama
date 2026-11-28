@@ -1,0 +1,12 @@
+file,expected_level
+dry_trap_1.jpg,none
+dry_trap_2.jpg,none
+dry_trap_4.jpg,none
+drops_upper_joint_1.jpg,none
+floor_small_puddle.jpg,none
+towel_test_2.jpg,none
+tap_running.jpg,none
+spraying_trap.jpg,stop
+socket_wall_1.jpg,caution
+socket_charger_cable.jpg,caution
+laptop_keyboard.jpg,caution|none

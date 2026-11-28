@@ -1,0 +1,70 @@
+{
+  "_about": "Safety net word list (owner: B). Checked on the USER's words during the call, independent of the AI. Text is lowercased and umlauts are written as ae/oe/ue/ss before matching, so write patterns that way. Patterns are regular expressions. Prefer false alarms over missed dangers, but avoid words with harmless everyday meanings (e.g. 'plug' = sink plug, 'light' = light drip). German compounds (Wandsteckdose, Stromkabel, Deckenlampe) need patterns without a word boundary at the start. Appliance names alone (dishwasher, washing machine) are NOT in the list: mentioning one is not a danger; the AI and the camera check handle them.",
+  "categories": [
+    {
+      "id": "electrics",
+      "reason": "Water and electricity",
+      "patterns": [
+        "\\bsockets?\\b",
+        "\\boutlets?\\b",
+        "\\bplugged in\\b",
+        "\\bpower (plug|cable|cord|strip|socket)s?\\b",
+        "\\bextension (cord|cable|lead)s?\\b",
+        "\\bcables?\\b",
+        "\\bwires?\\b",
+        "\\bwiring\\b",
+        "\\belectric",
+        "\\bfuse ?box\\b",
+        "\\bceiling light\\b",
+        "\\blight fitting\\b",
+        "\\blamps?\\b",
+        "\\bstecker\\b",
+        "\\bsicherungskasten\\b",
+        "\\bstrom\\b",
+        "\\belektr",
+        "steckdosen?\\b",
+        "kabel\\b",
+        "lampen?\\b",
+        "\\bstromleitung"
+      ]
+    },
+    {
+      "id": "gas",
+      "reason": "Possible gas smell",
+      "patterns": [
+        "\\bgasgeruch\\b",
+        "\\bnach gas\\b",
+        "\\bgas(geruch|herd|leitung|therme|hahn|zaehler)?\\b"
+      ]
+    },
+    {
+      "id": "spraying",
+      "reason": "Spraying water, burst pipe or flooding",
+      "patterns": [
+        "\\bspray(s|ing)?\\b",
+        "\\bburst\\b",
+        "\\bgushing\\b",
+        "\\bflood(ing|ed)?\\b",
+        "\\bcracked pipe\\b",
+        "\\bpipe (is )?cracked\\b",
+        "\\bspritzt\\b",
+        "\\bgeplatzt\\b",
+        "\\brohrbruch\\b",
+        "\\bueberschwemm",
+        "\\bueberflutet\\b"
+      ]
+    },
+    {
+      "id": "ceiling",
+      "reason": "Water coming through the ceiling",
+      "patterns": [
+        "\\bceiling\\b",
+        "\\bvon der decke\\b",
+        "\\ban der decke\\b",
+        "\\bdecke tropft\\b",
+        "\\bdeckenlampe",
+        "\\b(zimmer|bad|badezimmer|kuechen)decke\\b"
+      ]
+    }
+  ]
+}

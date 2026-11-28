@@ -31,6 +31,39 @@ DATA_DIR = os.path.join(HERE, "data")
 PROMPT_FILE = os.path.join(HERE, "prompts", "system_prompt.md")
 TOOLS_FILE = os.path.join(HERE, "..", "contract", "tools.json")
 
+PLAYBOOK_FILE = os.path.join(HERE, "playbook.json")
+
+
+def _playbook_text() -> str:
+    """Build the prompt section from playbook.json (the closed list of checked steps)."""
+    with open(PLAYBOOK_FILE, encoding="utf-8") as f:
+        pb = json.load(f)
+    steps = {s["id"]: s for s in pb["steps"]}
+    lines = ["## Checked steps (closed list - the ONLY repair steps you may give)"]
+    for level, title in ((1, "Level 1 - anyone, no tools"), (2, "Level 2 - only if the user says they want to try, and has the tool if the step needs one")):
+        lines.append(f"### {title}")
+        for s in pb["steps"]:
+            if s["level"] == level:
+                extra = f" ({s['own_rule']})" if s.get("own_rule") else ""
+                lines.append(f"- [{s['id']}] {s['text']}{extra}")
+    lines.append("### Common problems -> which steps, in this order")
+    for pr in pb["problems"]:
+        order = " -> ".join(f"[{i}]" for i in pr["steps"])
+        lines.append(f"- {pr['title']}: {order}. Hand over to a plumber or the landlord when: {pr['hand_over']}.")
+    lines.append("### Not allowed (always hand over)")
+    for n in pb["not_allowed"]:
+        lines.append(f"- {n['text']}")
+    lines.append("- Washing machine, dishwasher or anything electrical near water: safety first (see above).")
+    lines.append("If the user's level or tools do not allow the next step, say so honestly and move to the ending.")
+    return "\n".join(lines)
+
+
+def _system_prompt() -> str:
+    """The system prompt with the playbook filled in. Used for /token, /config and /api/prompt."""
+    with open(PROMPT_FILE, encoding="utf-8") as f:
+        return f.read().replace("{{PLAYBOOK}}", _playbook_text())
+
+
 app = FastAPI(title="AI Plumber")
 
 # Hackathon setting: the frontend may run on another port (for example :8000 or :5500).
@@ -104,8 +137,7 @@ def _function_declarations(tools: list) -> list:
 @app.get("/config")
 def config():
     """Everything the call screen needs to start a Live session (except the token)."""
-    with open(PROMPT_FILE, encoding="utf-8") as f:
-        system_prompt = f.read()
+    system_prompt = _system_prompt()
     with open(TOOLS_FILE, encoding="utf-8") as f:
         tools = json.load(f)
     return {
@@ -124,8 +156,7 @@ def token():
     The browser must connect to that same model name, with api_version v1beta.
     """
     live_model = os.getenv("GEMINI_LIVE_MODEL", "gemini-3.8-live")
-    with open(PROMPT_FILE, encoding="utf-8") as f:
-        system_prompt = f.read()
+    system_prompt = _system_prompt()
     with open(TOOLS_FILE, encoding="utf-8") as f:
         tools = json.load(f)
     token_api_version = os.getenv("GEMINI_TOKEN_API_VERSION")  # optional, e.g. v1alpha
@@ -338,8 +369,7 @@ def api_token():
 
 @app.get("/api/prompt")
 def api_prompt():
-    with open(PROMPT_FILE, encoding="utf-8") as f:
-        return {"prompt": f.read()}
+    return {"prompt": _system_prompt()}
 
 
 @app.get("/api/tools")
@@ -391,6 +421,9 @@ def api_tool(body: ToolCall):
         escalate_safety(case_id, Safety(reason=a.get("reason", "")))
     else:
         return {"result": f"unknown tool {body.name}"}
+    if body.name in ("log_finding", "capture_keyframe"):
+        # The AI often repeats itself after a tool answer. Tell it to just continue.
+        return {"result": "Recorded. Do not mention this and do not repeat what you already said. Continue only if you still need to ask or say something new."}
     return {"result": "ok"}
 
 
@@ -441,3 +474,66 @@ def api_summary(body: ApiSummary):
     case["summary"] = data
     _save(case)
     return {"case_id": case_id, "summary": data, "report_url": f"/case/{case_id}/report"}
+
+
+# ---------- safety net (independent of the AI) ----------
+SAFETY_RULES_FILE = os.path.join(HERE, "safety_rules.json")
+
+
+@app.get("/api/safety_rules")
+def api_safety_rules():
+    """Word list for frontend/safety_net.js. Edit backend/safety_rules.json to change it."""
+    with open(SAFETY_RULES_FILE, encoding="utf-8") as f:
+        return json.load(f)
+
+
+# ---------- camera safety check (independent of the live conversation) ----------
+VISION_MIN_SECONDS = 15  # at most one check per case every 15 s (API rate limits)
+
+
+class VisionCheck(BaseModel):
+    session_id: str
+    image: str  # data URL from Engine.snapshot()
+
+
+@app.post("/api/vision_check")
+def api_vision_check(body: VisionCheck):
+    """Ask one narrow safety question about the current camera frame.
+    Answers {"level": "stop" | "caution" | "none" | "skipped" | "error", ...}."""
+    from vision import check_image, level_for  # imported here so the server starts even if vision.py has a problem
+
+    case_id = body.session_id
+    _ensure_case(case_id)
+    case = _load(case_id)
+    now = time.time()
+    if now - case.get("last_vision_check", 0) < VISION_MIN_SECONDS:
+        return {"level": "skipped"}
+    case["last_vision_check"] = now
+    _save(case)
+
+    try:
+        result = check_image(body.image)
+    except Exception as error:
+        return {"level": "error", "error": f"{type(error).__name__}: {str(error)[:200]}"}
+    level = level_for(result)
+
+    # Record it once per case, so it shows in the report
+    case = _load(case_id)
+    if level == "stop" and not case.get("vision_stop_logged"):
+        case["vision_stop_logged"] = True
+        _save(case)
+        what = "spraying water" if result.spraying_water else f"water near {result.electrics_what or 'electrics'}"
+        escalate_safety(case_id, Safety(reason=f"Camera check: {what}"))
+    elif level == "caution" and not case.get("vision_caution_logged"):
+        case["vision_caution_logged"] = True
+        _save(case)
+        add_finding(case_id, Finding(what=f"Electrics visible on camera: {result.electrics_what or 'unknown'}",
+                                     where="camera view", confidence="medium"))
+    return {"level": level, **result.model_dump()}
+
+
+@app.get("/api/playbook")
+def api_playbook():
+    """The closed playbook with sources (for the report page or a 'sources' screen)."""
+    with open(PLAYBOOK_FILE, encoding="utf-8") as f:
+        return json.load(f)

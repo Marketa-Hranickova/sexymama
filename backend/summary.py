@@ -57,6 +57,7 @@ Rules:
 - likely_parts_tools: only parts that were named or seen in the events; otherwise an empty list.
 - If something is unknown or was not visible, put it in "uncertainties".
 - Keep sentences short and plain.
+- Write the text values in the language the tenant spoke in the call (German or English). Keep the JSON field names and the fixed values (status, urgency) in English exactly as in the schema.
 - Reply with JSON only (no text before or after, no code fences) that matches this JSON schema:
 
 {schema}
