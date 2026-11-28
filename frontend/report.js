@@ -236,7 +236,7 @@
     share.onclick = () => shareReport(r, info, urgency);
     const print = el("button", "btn-secondary", "Save as PDF");
     print.onclick = () => window.print();
-    const again = el("button", "btn-ghost", "Start a new call");
+    const again = el("button", "btn-ghost", "Start another call");
     again.onclick = () => { window.location.href = window.location.pathname; };
     actions.append(share, print, again);
     root.append(actions);

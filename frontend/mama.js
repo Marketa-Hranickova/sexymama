@@ -204,9 +204,11 @@
       ol.append(li);
     });
     show("safety-screen");
+    // Danger: the call is dropped at once. No more repair talk, the stop screen says what to do.
+    if (window.Engine && Engine.running) Engine.stop();
   }
 
-  // The AI called escalate_safety: show the stop screen, keep the call open so Mama can say the warning
+  // The AI called escalate_safety: stop screen + the call is dropped
   window.addEventListener("call:tool", (e) => {
     const { name, args } = e.detail || {};
     if (name === "escalate_safety") {
@@ -235,8 +237,7 @@
     b.onclick = async () => {
       $("danger-sheet").hidden = true;
       phase = "stopped";
-      if (window.Engine) Engine.stop();           // no more repair steps
-      showStop(key, "You reported", "");
+      showStop(key, "You reported", "");          // also drops the call
       try {
         await fetch("/api/tool", { method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ session_id: sessionId, name: "escalate_safety", args: { reason: `User reported: ${h.label}` } }) });
@@ -250,7 +251,16 @@
     if (window.Engine) Engine.stop();
     window.Report.finishWith(sessionId, transcript, "not_solved");
   };
-  $("stop-restart").onclick = () => { if (window.Engine) Engine.stop(); window.location.href = window.location.pathname; };
+  // Start another call: back to "Who's helping today?" (a new call gets a new case id in app.js)
+  function again() {
+    if (window.Engine && Engine.running) Engine.stop();
+    phase = "idle";
+    clearInterval(tick);
+    $("connecting").hidden = true;
+    show("persona-screen");
+  }
+  $("stop-restart").onclick = again;
+  $("again-btn").onclick = again;
 
   // ---------- End of call ----------
   window.addEventListener("call:finished", () => {
