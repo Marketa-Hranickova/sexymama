@@ -1,6 +1,6 @@
 // Screens around the live call (owner: C). Design: "Pink Pony Plumbing".
 //
-// Start screens -> app.js starts the call (A's engine) -> live call screen -> "Did it work?" -> report (report.js).
+// Welcome -> pick a helper -> app.js starts the call (A's engine) -> live call screen -> "Did it work?" -> report (report.js).
 // Uses A's events (call:connecting, call:connected, call:ai-text, call:user-text, call:tool, call:ended, call:error)
 // and A's globals from app.js (sessionId, transcript). app.js reads Persona.current() when the call starts
 // (ids: default | mama | daddy, same as A's persona.js and frontend/voices/).
@@ -13,18 +13,6 @@
     mama:      { name: "Sexy Mama",  short: "S. Mama",   tag: "Flirty & fabulous", quote: "“Ooh, confident grip, darling.”", theme: "#C8232C" },
     daddy:     { name: "Sexy Daddy", short: "S. Daddy", tag: "Smooth & steady",   quote: "“Nice and easy, champ.”",        theme: "#242B48" },
   };
-  const PROBLEMS = [
-    { key: "drip",    label: "Dripping tap",   sub: "drip, drip, drip",     d: "M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z" },
-    { key: "drain",   label: "Drain blocked",  sub: "water won’t go down",  d: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M12 8a4 4 0 1 1 -4 4 M12 12h.01" },
-    { key: "toilet",  label: "Toilet running", sub: "keeps refilling",      d: "M5 3h7v7H5z M3 10h18c0 4-3.5 7-8 7h-1.5l1 4h-5l1-4C5.5 17 3 14 3 10z" },
-    { key: "weak",    label: "Weak tap",       sub: "barely a trickle",     d: "M3 8h9a3 3 0 0 1 3 3v2 M7 8V5 M4 5h6 M15 16v1 M15 19.5v1" },
-    { key: "notsure", label: "Not sure",       sub: "just show Mama",       d: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3 M12 17h.01" },
-  ];
-  const LEVELS = [
-    { key: "beginner",     label: "Beginner",     sub: "new to this" },
-    { key: "intermediate", label: "Intermediate", sub: "some DIY" },
-    { key: "advanced",     label: "Advanced",     sub: "handy" },
-  ];
   const HAZARDS = {
     electrics: { label: "Water near electrics", sub: "sockets, switches, appliances", words: /electr|socket|plug|switch|appliance|cable|fuse|light|steckdose|strom/i,
       steps: ["Don’t touch switches, sockets or appliances near the water.", "Move away from the wet area and keep others away.", "Call your landlord or an emergency electrician now."] },
@@ -56,11 +44,10 @@
 
   // ---------- State ----------
   const KEY = "mama.choice";
-  const state = { persona: "default", need: "", level: "beginner" };
+  const state = { persona: "default" };
   try { Object.assign(state, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
   if (!PERSONAS[state.persona]) state.persona = "default";
-  state.need = "";   // ask again every time
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ persona: state.persona, level: state.level })); } catch (e) {} };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ persona: state.persona })); } catch (e) {} };
 
   const show = (id) => window.Report.show(id);
   function toast(msg) {
@@ -72,61 +59,16 @@
   function applyPersona() {
     const p = PERSONAS[state.persona];
     document.body.dataset.persona = state.persona;
-    document.querySelector('meta[name="theme-color"]').content = p.theme;
+    document.querySelector('meta[name="theme-color"]').content = "#FFFFFF";
     document.querySelectorAll(".p-name").forEach((e) => { e.textContent = p.name; });
     document.querySelectorAll(".p-short").forEach((e) => { e.textContent = p.short; });
     paintMascots();
-    fillTicker($("call-ticker"), ["Live call", "Hand only, no tools", `${p.name} is an AI`, "Stops if it’s risky"]);
   }
 
-  function fillTicker(track, items) {
-    track.replaceChildren();
-    for (let i = 0; i < 4; i++) items.forEach((text) => {
-      const s = document.createElement("span");
-      s.textContent = text;
-      s.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" fill="currentColor"/></svg>');
-      track.append(s);
-    });
-  }
-  document.querySelectorAll("[data-ticker]").forEach((t) => fillTicker(t, t.dataset.ticker.split("|")));
 
   // ---------- Start screens ----------
-  $("go-setup").onclick = () => show("setup-screen");
+  $("go-persona").onclick = () => show("persona-screen");
   document.querySelectorAll("[data-back]").forEach((b) => { b.onclick = () => show(b.dataset.back); });
-
-  function renderProblems() {
-    const box = $("problems");
-    box.replaceChildren();
-    PROBLEMS.forEach((o, i) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "pick problem press" + (i === PROBLEMS.length - 1 ? " wide" : "");
-      b.setAttribute("aria-pressed", String(state.need === o.key));
-      b.innerHTML = `<svg class="i lg" viewBox="0 0 24 24"><path d="${o.d}"/></svg><span><strong></strong><span></span></span>`;
-      b.querySelector("strong").textContent = o.label;
-      b.querySelector("span span").textContent = o.sub;
-      b.onclick = () => { state.need = o.key; renderProblems(); };
-      box.append(b);
-    });
-    $("go-persona").disabled = !state.need;
-    $("go-persona").textContent = state.need ? "Next: pick your helper" : "Pick a problem first";
-  }
-  function renderLevels() {
-    const box = $("levels");
-    box.replaceChildren();
-    LEVELS.forEach((l) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "pick level press";
-      b.setAttribute("aria-pressed", String(state.level === l.key));
-      b.innerHTML = "<strong></strong><span></span>";
-      b.querySelector("strong").textContent = l.label;
-      b.querySelector("span").textContent = l.sub;
-      b.onclick = () => { state.level = l.key; save(); renderLevels(); };
-      box.append(b);
-    });
-  }
-  $("go-persona").onclick = () => { if (state.need) show("persona-screen"); };
 
   function renderPersonas() {
     const box = $("personas");
@@ -170,7 +112,6 @@
     $("caption").textContent = "Say hi and point the camera at the problem.";
     $("you-said").hidden = true;
     $("status-badge").textContent = "in progress";
-    $("level-label").textContent = (LEVELS.find((l) => l.key === state.level) || LEVELS[0]).label;
     $("reconnect").hidden = true;
   }
 
@@ -242,12 +183,6 @@
     } catch (err) { toast("Photo not saved. Is the backend running?"); }
   };
 
-  // "Done, next": tell the AI the step is done
-  $("done-btn").onclick = () => {
-    if (phase !== "live" || !Engine.client) return;
-    try { Engine.client.sendTextMessage("I did that step. What should I do next?"); } catch (err) {}
-    $("caption").textContent = "…";
-  };
 
   // ---------- Safety ----------
   function hazardFrom(text) {
@@ -343,14 +278,12 @@
 
   // ---------- Go ----------
   window.Mama = {
-    choice: () => ({ persona: state.persona, need: state.need, level: state.level }),
+    choice: () => ({ persona: state.persona }),
     personas: PERSONAS,
   };
   // Same interface as A's persona.js, which app.js uses when the call starts
   window.Persona = { current: () => state.persona, stopPreview: stopSample };
 
-  renderProblems();
-  renderLevels();
   renderPersonas();
   applyPersona();
   const params = new URLSearchParams(window.location.search);

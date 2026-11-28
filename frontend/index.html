@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#FFD84D" />
+  <meta name="theme-color" content="#FFFFFF" />
   <title>Mama: AI plumbing helper</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -19,8 +19,6 @@
       <span class="wordmark">mama</span>
       <span class="chip">AI plumbing helper</span>
     </div>
-    <div class="ticker" aria-hidden="true"><div class="track" data-ticker="Tenant-safe steps|Says it’s an AI|Stops if it’s risky|Free, no account"></div></div>
-    <p class="sr-only">Tenant-safe steps. Says it's an AI. Stops if it's risky. Free, no account.</p>
     <section class="hero">
       <div class="pulse"><span class="mascot" data-size="150"></span></div>
       <h1 class="display">Leak?<br><span class="hl">Call Mama.</span></h1>
@@ -28,34 +26,15 @@
     </section>
     <div class="grow"></div>
     <div class="pad stack">
-      <button type="button" class="btn btn-main press" id="go-setup">Start <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <button type="button" class="btn btn-main press" id="go-persona">Start <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       <p class="small center">Ends with a simple report you can send to your landlord or plumber.</p>
     </div>
   </main>
 
-  <!-- ============ 2. PROBLEM + LEVEL (C) ============ -->
-  <main id="setup-screen" class="screen scroll pad-all" hidden>
-    <div class="stepper">
-      <button type="button" class="round press" data-back="welcome-screen" aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
-      <div class="bars" aria-hidden="true"><span class="on"></span><span></span></div>
-      <span class="count">1 of 2</span>
-    </div>
-    <h1 class="display h-md">What's going on?</h1>
-    <div class="problems" role="group" aria-label="Problem" id="problems"></div>
-    <div class="stack-sm">
-      <h2 class="label">Your level</h2>
-      <div class="levels" role="group" aria-label="Your level" id="levels"></div>
-    </div>
-    <div class="grow"></div>
-    <button type="button" class="btn btn-main press" id="go-persona" disabled>Pick a problem first</button>
-  </main>
-
-  <!-- ============ 3. PERSONA (C) ============ -->
+  <!-- ============ 2. PERSONA (C) ============ -->
   <main id="persona-screen" class="screen scroll pad-all" hidden>
     <div class="stepper">
-      <button type="button" class="round press" data-back="setup-screen" aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
-      <div class="bars" aria-hidden="true"><span class="on"></span><span class="on"></span></div>
-      <span class="count">2 of 2</span>
+      <button type="button" class="round press" data-back="welcome-screen" aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
     </div>
     <h1 class="display h-md">Who's helping today?</h1>
     <p class="lede">Pick a vibe. It changes the voice, never the safety rules.</p>
@@ -98,13 +77,11 @@
       </div>
     </div>
 
-    <div class="ticker band-call" aria-hidden="true"><div class="track" id="call-ticker"></div></div>
-
     <div class="pad">
       <section class="now" aria-label="What Mama says">
         <div class="now-top">
           <span class="step-chip" id="step-chip">Live</span>
-          <span class="mode"><span id="level-label">Beginner</span> mode · <span id="status-badge">in progress</span></span>
+          <span class="mode">Status: <span id="status-badge">in progress</span></span>
         </div>
         <p class="now-text" id="caption" aria-live="polite">Say hi and point the camera at the problem.</p>
         <p class="you" id="you-said" hidden><span class="cc">YOU</span><span id="you-text"></span></p>
@@ -119,9 +96,9 @@
       <button type="button" class="round big warnbtn press" id="danger-btn" aria-label="Something looks dangerous">
         <svg class="i" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>
       </button>
-      <button type="button" class="btn btn-step press" id="done-btn">Done · next</button>
-      <button type="button" class="round big hang press" id="end-btn" aria-label="End call" hidden>
+      <button type="button" class="btn btn-hang press" id="end-btn" hidden>
         <svg class="i" viewBox="0 0 24 24" style="transform:rotate(135deg)"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
+        Hang up
       </button>
     </div>
 

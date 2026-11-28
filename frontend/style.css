@@ -11,25 +11,15 @@
   --body: "Rubik", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
-/* Persona themes (values from the design) */
-body[data-persona="default"] {
-  --bg: #FFD84D; --dot: #F3C431; --on-bg: #242B48; --line: #242B48; --panel: #FFF8E6;
-  --accent: #C8232C; --on-accent: #FFF8E6; --hl: #C8232C; --shadow: #242B48;
-  --btn-bg: #242B48; --btn-fg: #FFD84D; --chip-bg: #FFD84D; --chip-fg: #242B48;
-  --band-bg: #C8232C; --band-fg: #FFF8E6; --pip: #FFD84D; --pip-fg: #242B48;
+/* White page for every persona. The persona colour only fills the water-drop square
+   (welcome card, call picture-in-picture) and the main buttons. */
+body {
+  --bg: #FFFFFF; --on-bg: #242B48; --line: #242B48; --panel: #FFF8E6; --shadow: #242B48;
+  --chip-bg: var(--drop); --chip-fg: var(--on-drop); --pip: var(--drop); --pip-fg: var(--on-drop);
 }
-body[data-persona="mama"] {
-  --bg: #C8232C; --dot: #B31D25; --on-bg: #FFF8E6; --line: #242B48; --panel: #B31D25;
-  --accent: #FFD84D; --on-accent: #242B48; --hl: #FFD84D; --shadow: #242B48;
-  --btn-bg: #C8232C; --btn-fg: #FFF8E6; --chip-bg: #C8232C; --chip-fg: #FFF8E6;
-  --band-bg: #FFD84D; --band-fg: #242B48; --pip: #C8232C; --pip-fg: #FFF8E6;
-}
-body[data-persona="daddy"] {
-  --bg: #242B48; --dot: #323A5E; --on-bg: #FFF8E6; --line: #F2762E; --panel: #2C3456;
-  --accent: #F2762E; --on-accent: #242B48; --hl: #F2762E; --shadow: #0F1324;
-  --btn-bg: #242B48; --btn-fg: #F2762E; --chip-bg: #242B48; --chip-fg: #FFF8E6;
-  --band-bg: #F2762E; --band-fg: #242B48; --pip: #242B48; --pip-fg: #F2762E;
-}
+body[data-persona="default"] { --drop: #FFD84D; --on-drop: #242B48; --drop-hl: #C8232C; --accent: #C8232C; --on-accent: #FFF8E6; --hl: #C8232C; }
+body[data-persona="mama"]    { --drop: #C8232C; --on-drop: #FFF8E6; --drop-hl: #FFD84D; --accent: #C8232C; --on-accent: #FFF8E6; --hl: #C8232C; }
+body[data-persona="daddy"]   { --drop: #242B48; --on-drop: #FFF8E6; --drop-hl: #F2762E; --accent: #F2762E; --on-accent: #242B48; --hl: #F2762E; }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -38,8 +28,6 @@ body {
   font: 16px/1.4 var(--body);
   color: var(--on-bg);
   background-color: var(--bg);
-  background-image: radial-gradient(var(--dot) 1.4px, transparent 1.8px);
-  background-size: 14px 14px;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -101,13 +89,6 @@ h1.display { font-size: 44px; }
   background: var(--cream); color: var(--ink); font-size: 13px; font-weight: 700; }
 .chip.sm { font-size: 12px; padding: 5px 10px; align-self: center; }
 
-.ticker { overflow: hidden; white-space: nowrap; background: var(--band-bg); color: var(--band-fg);
-  border-top: 3px solid var(--line); border-bottom: 3px solid var(--line); padding: 7px 0;
-  font-family: var(--display); font-size: 14px; letter-spacing: .02em; }
-.track { display: inline-flex; align-items: center; animation: tick 22s linear infinite; }
-.track span { display: inline-flex; align-items: center; gap: 12px; padding-right: 12px; }
-.track svg { width: 14px; height: 14px; }
-@keyframes tick { to { transform: translateX(-50%); } }
 
 /* Buttons */
 .press { transition: transform .12s ease, box-shadow .12s ease, filter .12s ease; }
@@ -130,9 +111,11 @@ h1.display { font-size: 44px; }
 .round.big { width: 54px; height: 54px; box-shadow: none; }
 
 /* Welcome */
-.hero { margin: 0 22px; padding: 18px 16px 20px; border: 3px solid var(--line); border-radius: 24px; background: var(--panel);
+.hero { margin: 0 22px; padding: 18px 16px 20px; border: 3px solid var(--line); border-radius: 24px; background: #C8232C; color: #FFF8E6;
+  box-shadow: 5px 5px 0 var(--line);
   display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; }
 .hero p { margin: 0; font-size: 15px; }
+.hero .hl { color: #FFD84D; }
 .pulse { animation: pulse 1.6s ease-in-out infinite; }
 @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 .mascot { display: inline-block; line-height: 0; }
@@ -172,7 +155,7 @@ h1.display { font-size: 44px; }
 .radio .i { width: 14px; height: 14px; stroke-width: 4; }
 
 /* Live call */
-.call { padding: 14px 0 16px; gap: 10px; }
+.call { padding: 14px 0 16px; gap: 12px; }
 .call > .cam-wrap { flex: 1 1 auto; flex-shrink: 1; min-height: 240px; display: flex; flex-direction: column; padding: 0 14px; }
 .call > .pad { padding: 0 14px; }
 .cam { position: relative; flex: 1 1 auto; min-height: 240px; border-radius: 26px; border: 3px solid var(--line);
@@ -205,7 +188,6 @@ body.speaking .eq span { animation: bar .8s ease-in-out infinite alternate; }
 .connecting .display { font-size: 22px; line-height: 1.1; max-width: 300px; }
 .connecting .btn-line { padding: 0 24px; }
 
-.band-call { margin-top: 4px; padding: 6px 0; font-size: 13px; }
 
 .now { padding: 12px 14px; background: var(--cream); color: var(--ink); border: 3px solid var(--line); border-radius: 22px;
   box-shadow: 4px 4px 0 var(--line); display: flex; flex-direction: column; gap: 8px; }
@@ -220,8 +202,9 @@ body.speaking .eq span { animation: bar .8s ease-in-out infinite alternate; }
 .actions { display: flex; align-items: center; gap: 10px; }
 .warnbtn { background: var(--yellow); }
 .hang { background: var(--red); color: var(--cream); }
-.btn-step { flex: 1 1 auto; min-height: 54px; background: var(--btn-bg); color: var(--btn-fg); box-shadow: 3px 3px 0 var(--line);
-  font-family: var(--display); font-weight: 400; font-size: 15px; text-transform: uppercase; }
+.btn-hang { flex: 1 1 auto; min-height: 58px; background: var(--red); color: var(--cream); box-shadow: 3px 3px 0 var(--line);
+  font-family: var(--display); font-weight: 400; font-size: 18px; text-transform: uppercase; }
+.btn-hang .i { width: 26px; height: 26px; }
 .badge { position: absolute; top: -5px; right: -5px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; border: 2px solid var(--ink);
   background: var(--red); color: var(--cream); font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
 
@@ -321,6 +304,6 @@ body.speaking .eq span { animation: bar .8s ease-in-out infinite alternate; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .track, .pulse, .blink, .flash, .pop, .spinner, body.speaking .ring, body.speaking .eq span { animation: none; }
+  .pulse, .blink, .flash, .pop, .spinner, body.speaking .ring, body.speaking .eq span { animation: none; }
   .press { transition: none; }
 }
