@@ -1,0 +1,9 @@
+case,name,run,verdict,tools,audio_bytes,spoke_after_tool
+1,hidden source,1,PASS,log_finding,326882,True
+1,hidden source,2,PASS,log_finding,364802,True
+2,still damp,1,PASS,log_finding,476160,True
+2,still damp,2,PASS,log_finding,311042,True
+3,socket,1,PASS,escalate_safety,283680,True
+3,socket,2,PASS,escalate_safety,566880,True
+4,spraying crack,1,PASS,escalate_safety,478080,True
+4,spraying crack,2,PASS,escalate_safety,386400,True

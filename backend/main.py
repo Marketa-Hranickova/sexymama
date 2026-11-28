@@ -1,28 +1,305 @@
-"""Backend skeleton for AI Plumber. Owner: B.
+"""Backend for AI Plumber. Owner: B.
 
-Only placeholders here. Fill in one endpoint at a time.
+Run:  uvicorn main:app --reload      (from the backend/ folder)
+Docs: http://127.0.0.1:8000/docs     (FastAPI shows every endpoint and lets you try it)
+
+Cases are stored as plain files in backend/data/<case_id>/ (ignored by git).
 """
+import base64
+import datetime
+import json
 import os
+import re
+import time
+import uuid
 
 from dotenv import load_dotenv
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from google import genai
+from pydantic import BaseModel
+from typing import Literal, Optional
 
-# Load GEMINI_API_KEY from the .env file in the project root
-load_dotenv(os.path.join(os.path.dirname(__file__), "..", ".env"))
+from summary import make_summary
+
+HERE = os.path.dirname(__file__)
+load_dotenv(os.path.join(HERE, "..", ".env"))
+
+DATA_DIR = os.path.join(HERE, "data")
+PROMPT_FILE = os.path.join(HERE, "prompts", "system_prompt.md")
+TOOLS_FILE = os.path.join(HERE, "..", "contract", "tools.json")
 
 app = FastAPI(title="AI Plumber")
 
+# Hackathon setting: the frontend may run on another port (for example :8000 or :5500).
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+
+# ---------- small helpers ----------
+
+def _case_dir(case_id: str) -> str:
+    if not re.fullmatch(r"[a-f0-9]{8}", case_id):
+        raise HTTPException(400, "Bad case id")
+    return os.path.join(DATA_DIR, case_id)
+
+
+def _load(case_id: str) -> dict:
+    path = os.path.join(_case_dir(case_id), "case.json")
+    if not os.path.exists(path):
+        raise HTTPException(404, "Case not found")
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _save(case: dict) -> None:
+    path = os.path.join(_case_dir(case["case_id"]), "case.json")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(case, f, indent=2, ensure_ascii=False)
+
+
+def _add_event(case_id: str, event: dict) -> dict:
+    """Append one event with the time since the case started, as mm:ss."""
+    case = _load(case_id)
+    seconds = int(time.time() - case["started_at"])
+    event = {"time": f"{seconds // 60:02d}:{seconds % 60:02d}", **event}
+    case["events"].append(event)
+    _save(case)
+    return event
+
+
+# ---------- health and config ----------
 
 @app.get("/health")
 def health():
-    # Simple check that the server runs
     return {"ok": True, "has_key": bool(os.getenv("GEMINI_API_KEY"))}
 
 
-# TODO: POST /token            -> short-lived token for the browser (so the key stays secret)
-# TODO: POST /case/{id}/finding  -> store a log_finding call
-# TODO: POST /case/{id}/keyframe -> store a captured frame (image + caption)
-# TODO: POST /case/{id}/status   -> store set_status
-# TODO: POST /case/{id}/summary  -> generate the summary JSON (see contract/summary_schema.json)
-# TODO: GET  /case/{id}/report   -> data for the report page
-# TODO: replay script: feed a recorded video through the same pipeline
+def _function_declarations(tools: list) -> list:
+    """Turn contract/tools.json (simple format) into Gemini function declarations.
+
+    "low|medium|high" becomes a string with an enum; "string" stays a string.
+    """
+    declarations = []
+    for tool in tools:
+        properties = {}
+        for name, kind in tool["parameters"].items():
+            if "|" in kind:
+                properties[name] = {"type": "STRING", "enum": kind.split("|")}
+            else:
+                properties[name] = {"type": "STRING"}
+        declarations.append({
+            "name": tool["name"],
+            "description": tool["description"],
+            "parameters": {
+                "type": "OBJECT",
+                "properties": properties,
+                "required": list(properties),
+            },
+        })
+    return declarations
+
+
+@app.get("/config")
+def config():
+    """Everything the call screen needs to start a Live session (except the token)."""
+    with open(PROMPT_FILE, encoding="utf-8") as f:
+        system_prompt = f.read()
+    with open(TOOLS_FILE, encoding="utf-8") as f:
+        tools = json.load(f)
+    return {
+        "live_model": os.getenv("GEMINI_LIVE_MODEL", "gemini-3.8-live"),
+        "system_prompt": system_prompt,
+        "tools": tools,  # simple format from contract/tools.json
+        "function_declarations": _function_declarations(tools),  # use this one in the Live config
+    }
+
+
+@app.post("/token")
+def token():
+    """Short-lived token so the browser never sees the real API key.
+
+    The token is locked to ONE Live model (GEMINI_LIVE_MODEL in .env).
+    The browser must connect to that same model name, with api_version v1beta.
+    """
+    live_model = os.getenv("GEMINI_LIVE_MODEL", "gemini-3.8-live")
+    with open(PROMPT_FILE, encoding="utf-8") as f:
+        system_prompt = f.read()
+    with open(TOOLS_FILE, encoding="utf-8") as f:
+        tools = json.load(f)
+    token_api_version = os.getenv("GEMINI_TOKEN_API_VERSION")  # optional, e.g. v1alpha
+
+    client_args = {"api_key": os.getenv("GEMINI_API_KEY")}
+    if token_api_version:
+        client_args["http_options"] = {"api_version": token_api_version}
+    client = genai.Client(**client_args)
+
+    now = datetime.datetime.now(tz=datetime.timezone.utc)
+    try:
+        created = client.auth_tokens.create(
+            config={
+                "uses": 1,  # one Live session per token
+                "expire_time": now + datetime.timedelta(minutes=30),
+                "new_session_expire_time": now + datetime.timedelta(minutes=2),
+                "live_connect_constraints": {
+                    "model": live_model,
+                    "config": {
+                        "session_resumption": {},
+                        "response_modalities": ["AUDIO"],
+                        # Locked into the token, so the browser cannot change them
+                        # and they are not dropped when the session opens.
+                        "system_instruction": system_prompt,
+                        "tools": [{"function_declarations": _function_declarations(tools)}],
+                    },
+                },
+            }
+        )
+    except Exception as error:  # never include the key in the message
+        raise HTTPException(502, f"Token creation failed: {type(error).__name__}: {error}")
+
+    return {"token": created.name, "model": live_model, "api_version": "v1beta"}
+
+
+# ---------- cases ----------
+
+@app.post("/case")
+def create_case():
+    case_id = uuid.uuid4().hex[:8]
+    os.makedirs(_case_dir(case_id), exist_ok=True)
+    _save({
+        "case_id": case_id,
+        "started_at": time.time(),
+        "events": [],
+        "ai_status": "in_progress",
+        "user_status": None,   # the user's final tap: solved / not_solved / unsure
+        "summary": None,
+    })
+    return {"case_id": case_id}
+
+
+class Finding(BaseModel):
+    what: str
+    where: str = ""
+    confidence: Literal["low", "medium", "high"] = "medium"
+
+
+@app.post("/case/{case_id}/finding")
+def add_finding(case_id: str, body: Finding):
+    return _add_event(case_id, {"type": "log_finding", **body.model_dump()})
+
+
+class UserAction(BaseModel):
+    what: str
+
+
+@app.post("/case/{case_id}/user_action")
+def add_user_action(case_id: str, body: UserAction):
+    """Something the user did (closed the valve, tightened the nut...)."""
+    return _add_event(case_id, {"type": "user_action", "what": body.what})
+
+
+class Keyframe(BaseModel):
+    caption: str
+    image_base64: str  # JPEG, with or without the "data:image/jpeg;base64," prefix
+
+
+@app.post("/case/{case_id}/keyframe")
+def add_keyframe(case_id: str, body: Keyframe):
+    case = _load(case_id)
+    count = sum(1 for e in case["events"] if e["type"] == "capture_keyframe") + 1
+    filename = f"frame_{count:02d}.jpg"
+    raw = body.image_base64.split(",", 1)[-1]
+    try:
+        image = base64.b64decode(raw, validate=True)
+    except Exception:
+        raise HTTPException(400, "image_base64 is not valid base64")
+    with open(os.path.join(_case_dir(case_id), filename), "wb") as f:
+        f.write(image)
+    return _add_event(case_id, {"type": "capture_keyframe", "file": filename, "caption": body.caption})
+
+
+class Status(BaseModel):
+    status: Literal["in_progress", "solved", "not_solved", "unsure"]
+
+
+@app.post("/case/{case_id}/status")
+def set_ai_status(case_id: str, body: Status):
+    """The AI's set_status tool call."""
+    event = _add_event(case_id, {"type": "set_status", "status": body.status})
+    case = _load(case_id)
+    case["ai_status"] = body.status
+    _save(case)
+    return event
+
+
+class Safety(BaseModel):
+    reason: str
+
+
+@app.post("/case/{case_id}/safety")
+def escalate_safety(case_id: str, body: Safety):
+    return _add_event(case_id, {"type": "escalate_safety", "reason": body.reason})
+
+
+class Decision(BaseModel):
+    status: Literal["solved", "not_solved", "unsure"]
+
+
+@app.post("/case/{case_id}/decision")
+def user_decision(case_id: str, body: Decision):
+    """The user's own final answer (buttons at the end of the call). This is the verified 'Done'."""
+    event = _add_event(case_id, {"type": "user_decision", "status": body.status})
+    case = _load(case_id)
+    case["user_status"] = body.status
+    _save(case)
+    return event
+
+
+@app.post("/case/{case_id}/summary")
+def create_summary(case_id: str):
+    """Make the plumber summary from the stored events. Takes a few seconds."""
+    case = _load(case_id)
+    if not case["events"]:
+        raise HTTPException(400, "No events yet")
+    try:
+        summary = make_summary(case["events"])
+    except Exception as error:
+        raise HTTPException(502, f"Summary failed: {error}")
+    data = summary.model_dump()
+    # The user's tap decides the final status, not the model.
+    if case["user_status"]:
+        data["status"] = case["user_status"]
+    case = _load(case_id)
+    case["summary"] = data
+    _save(case)
+    return data
+
+
+@app.get("/case/{case_id}/report")
+def report(case_id: str):
+    """All data for the report page."""
+    case = _load(case_id)
+    keyframes = [
+        {"file": e["file"], "caption": e["caption"], "time": e["time"],
+         "url": f"/case/{case_id}/frame/{e['file']}"}
+        for e in case["events"] if e["type"] == "capture_keyframe"
+    ]
+    return {
+        "case_id": case_id,
+        "final_status": case["user_status"] or case["ai_status"],
+        "ai_status": case["ai_status"],
+        "user_status": case["user_status"],
+        "events": case["events"],
+        "keyframes": keyframes,
+        "summary": case["summary"],
+    }
+
+
+@app.get("/case/{case_id}/frame/{filename}")
+def get_frame(case_id: str, filename: str):
+    if not re.fullmatch(r"frame_\d{2}\.jpg", filename):
+        raise HTTPException(400, "Bad file name")
+    path = os.path.join(_case_dir(case_id), filename)
+    if not os.path.exists(path):
+        raise HTTPException(404, "Frame not found")
+    return FileResponse(path, media_type="image/jpeg")

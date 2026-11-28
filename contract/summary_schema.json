@@ -7,7 +7,7 @@
   "tried": ["closed the shut-off valve", "tightened the nut"],
   "current_state": "water off, joint still damp",
   "likely_parts_tools": ["..."],
-  "urgency": "low | medium | high",
+  "urgency": "low | medium | high | unknown",
   "uncertainties": ["could not see the lower connection"],
   "keyframes": [{ "file": "frame_03.jpg", "caption": "..." }]
 }
