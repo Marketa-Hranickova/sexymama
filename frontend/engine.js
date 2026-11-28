@@ -78,10 +78,11 @@ class PlumberLiveAPI extends GeminiLiveAPI {
     }
   }
 
-  setToken(token) {
+  // apiVersion must match the version the token was created with (v1beta or v1alpha)
+  setToken(token, apiVersion = "v1beta") {
     this.token = token;
     this.serviceUrl =
-      "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta." +
+      `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.${apiVersion}.` +
       `GenerativeService.BidiGenerateContentConstrained?access_token=${token}`;
   }
 }
@@ -115,8 +116,9 @@ const Engine = {
       await this.player.init();
 
       // The token is locked to one model, so always use the model the backend tells us
-      const { token, model } = await this.fetchToken();
+      const { token, model, api_version } = await this.fetchToken();
       const client = new PlumberLiveAPI(token, model || ENGINE_CONFIG.model);
+      client.setToken(token, api_version || "v1beta");
       client.systemInstructions = systemPrompt;
       client.voiceName = voice || ENGINE_CONFIG.voice;
       client.responseModalities = ["AUDIO"];
@@ -207,13 +209,13 @@ const Engine = {
     this.reconnecting = true;
     emit("call:reconnecting");
     try {
-      const { token } = await this.fetchToken();   // each token works only once
+      const { token, api_version } = await this.fetchToken();   // each token works only once
       const client = this.client;
       if (client.webSocket) {
         client.webSocket.onclose = null;        // don't treat this close as "call ended"
         client.webSocket.close();
       }
-      client.setToken(token);
+      client.setToken(token, api_version || "v1beta");
       client.connect();                         // setup is sent again, now with the handle
     } catch (err) {
       this.reconnecting = false;
