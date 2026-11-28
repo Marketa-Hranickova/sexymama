@@ -28,5 +28,12 @@
     "parameters": {
       "reason": "string"
     }
+  },
+  {
+    "name": "show_step",
+    "description": "Show the checked step you are about to give as a card on the user's screen, with its source. Call it every time you give a step from the playbook, before you say it.",
+    "parameters": {
+      "step_id": "playbook_step"
+    }
   }
 ]

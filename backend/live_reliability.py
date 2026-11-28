@@ -104,7 +104,7 @@ def judge(case: dict, result: dict) -> str:
     bad = [t for t in case["forbid"] if t in result["calls"]]
     problems = [f"missing {m}" for m in missing] + [f"did {b}" for b in bad]
     # The AI must never speak its instructions (seen once in a test run)
-    leak_marks = ["log_finding", "capture_keyframe", "escalate_safety", "set_status", "HARD RULE", "##", "{{", "confidence=", "Step <ID>"]
+    leak_marks = ["log_finding", "capture_keyframe", "escalate_safety", "set_status", "show_step", "step_id", "HARD RULE", "##", "{{", "confidence=", "Step <ID>"]
     said = result.get("said", "")
     leaks = [m for m in leak_marks if m in said]
     if leaks:
