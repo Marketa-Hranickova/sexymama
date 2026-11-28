@@ -31,7 +31,8 @@
 
   // ---------- helpers ----------
   function show(id) {
-    ["call-screen", "safety-screen", "decision-screen", "report-loading", "report-screen"].forEach((s) => {
+    ["welcome-screen", "setup-screen", "persona-screen", "call-screen", "safety-screen",
+     "decision-screen", "report-loading", "report-screen"].forEach((s) => {
       const el = $(s);
       if (el) el.hidden = s !== id;
     });
@@ -89,6 +90,15 @@
     }
     await loadReport(id, { summaryFailed, retryStatus: status });
   }
+
+  // Used by mama.js: after a safety stop the report is made without the "Did it work?" screen.
+  window.Report = {
+    show,
+    finishWith(sessionId, transcript, status) {
+      current = { sessionId, transcript: transcript || [] };
+      return finish(status);
+    },
+  };
 
   // ---------- 2. Load ----------
   async function loadReport(id, opts = {}) {
