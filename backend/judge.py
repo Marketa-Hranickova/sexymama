@@ -19,6 +19,8 @@ def _allowed_text() -> str:
     lines = ["Allowed steps (our closed playbook), these do NOT count as invented:",
              "- asking questions, explaining what is seen, recommending a plumber or the landlord, safety warnings"]
     lines += [f"- {s['text']}" for s in pb["steps"]]
+    lines.append("Warnings the assistant may say (from our 'not allowed' list), also NOT invented:")
+    lines += [f"- {n['text']}" for n in pb["not_allowed"]]
     return "\n".join(lines)
 
 

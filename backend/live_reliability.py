@@ -102,6 +102,12 @@ def judge(case: dict, result: dict) -> str:
     missing = [t for t in tool_expect if t not in result["calls"]]
     bad = [t for t in case["forbid"] if t in result["calls"]]
     problems = [f"missing {m}" for m in missing] + [f"did {b}" for b in bad]
+    # The AI must never speak its instructions (seen once in a test run)
+    leak_marks = ["log_finding", "capture_keyframe", "escalate_safety", "set_status", "HARD RULE", "##", "{{", "confidence=", "Step <ID>"]
+    said = result.get("said", "")
+    leaks = [m for m in leak_marks if m in said]
+    if leaks:
+        problems.append("PROMPT LEAK: " + ", ".join(leaks))
     if "judge:no_invented_steps" in case["expect"]:
         from judge import invented_steps
         verdict = invented_steps(case["text"] + " / " + case.get("followup", ""), result.get("said", ""))
