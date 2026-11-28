@@ -164,8 +164,11 @@
   window.addEventListener("call:user-text", (e) => {
     freshTurn = true;
     const yt = $("you-text");
-    yt.textContent = (($("you-said").hidden ? "" : yt.textContent) + e.detail.text).slice(-140);
-    $("you-said").hidden = false;
+    const text = (($("you-said").hidden ? "" : yt.textContent) + ((e.detail && e.detail.text) || "")).slice(-140);
+    yt.textContent = text;
+    // Only show the box when there are real words (the transcript often ends with an empty or "." piece,
+    // which used to show a small empty dark box)
+    $("you-said").hidden = !/[A-Za-zÄÖÜäöüß0-9]/.test(text);
   });
   // Clear the "you said" line when Mama starts a new answer
   window.addEventListener("call:ai-text", () => { if (aiTurn.length < 40) $("you-said").hidden = true; });
