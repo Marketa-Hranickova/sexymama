@@ -30,7 +30,7 @@ const ENGINE_CONFIG = {
   width: 640,
   height: 480,
   facingMode: "environment",       // back camera
-  tokenUrl: "/api/token",
+  tokenUrl: "/token",              // B's backend: POST /token -> { token, model, api_version }
 };
 
 function emit(name, detail = {}) {
@@ -97,15 +97,14 @@ const Engine = {
   async fetchToken() {
     const res = await fetch(ENGINE_CONFIG.tokenUrl, { method: "POST" });
     if (!res.ok) throw new Error(`Token request failed (${res.status})`);
-    const { token } = await res.json();
-    return token;
+    return await res.json();       // { token, model, api_version }
   },
 
   /**
    * Must be called from a button click (browsers only allow audio after a user gesture).
    * @param {object} opts { systemPrompt: string, tools: FunctionCallDefinition[] }
    */
-  async start({ systemPrompt = "", tools = [] } = {}) {
+  async start({ systemPrompt = "", tools = [], voice = null } = {}) {
     if (this.running) return;
     this.running = true;
     emit("call:connecting");
@@ -115,10 +114,11 @@ const Engine = {
       this.player = new AudioPlayer();
       await this.player.init();
 
-      const token = await this.fetchToken();
-      const client = new PlumberLiveAPI(token, ENGINE_CONFIG.model);
+      // The token is locked to one model, so always use the model the backend tells us
+      const { token, model } = await this.fetchToken();
+      const client = new PlumberLiveAPI(token, model || ENGINE_CONFIG.model);
       client.systemInstructions = systemPrompt;
-      client.voiceName = ENGINE_CONFIG.voice;
+      client.voiceName = voice || ENGINE_CONFIG.voice;
       client.responseModalities = ["AUDIO"];
       client.inputAudioTranscription = true;   // transcript for B's summary
       client.outputAudioTranscription = true;
@@ -207,7 +207,7 @@ const Engine = {
     this.reconnecting = true;
     emit("call:reconnecting");
     try {
-      const token = await this.fetchToken();   // each token works only once
+      const { token } = await this.fetchToken();   // each token works only once
       const client = this.client;
       if (client.webSocket) {
         client.webSocket.onclose = null;        // don't treat this close as "call ended"
