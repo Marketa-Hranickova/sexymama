@@ -94,6 +94,7 @@
   // Used by mama.js: after a safety stop the report is made without the "Did it work?" screen.
   window.Report = {
     show,
+    renderTenant(report) { render(report, {}); },
     finishWith(sessionId, transcript, status) {
       current = { sessionId, transcript: transcript || [] };
       return finish(status);
@@ -104,7 +105,9 @@
   async function loadReport(id, opts = {}) {
     try {
       const report = await get(`/case/${encodeURIComponent(id)}/report`);
-      render(report, opts);
+      // ?case=<id>&for=landlord|plumber opens B's handover report instead of the tenant's report
+      if (window.Handover && window.Handover.mode()) window.Handover.render(report);
+      else render(report, opts);
     } catch (err) {
       show("report-loading");
       $("loading-text").textContent = "Could not load the report. Check that the backend is running, then try again.";
@@ -137,21 +140,20 @@
     head.append(pills);
     root.append(head);
 
-    // Money (prices: AK price data, see the pitch)
-    const money = el("section", `money money-${status === "solved" ? "saved" : "check"}`);
+    // Money (C). Solved: what the user saved. Not solved: B's price checklist below (impact.js) replaces
+    // the old "Fair price check" text, so the report does not say the same thing twice.
+    // €126 = AK OÖ survey Nov 2025: average €90 per working hour + average €36 travel.
     if (status === "solved") {
+      const money = el("section", "money money-saved");
       money.append(el("p", "money-big", "You saved about €126"));
-      money.append(el("p", null, "That's a typical plumber call-out in Austria. You fixed it yourself."));
-    } else {
-      money.append(el("p", "money-big", "Fair price check"));
-      money.append(el("p", null, "A normal plumber call-out is about €126. Weekend \"emergency\" offers can go up to €940, so ask for the price before they come."));
+      money.append(el("p", null, "That's a typical plumber call-out in Austria: about one hour of work plus travel. You fixed it yourself."));
+      root.append(money);
     }
-    root.append(money);
 
-    // Drip calculator (B, impact.js): how much water the leak wastes
+    // "Before you call a plumber" price checklist (B, impact.js)
     if (window.Impact) {
-      const drip = window.Impact.section(status, safety.length > 0);
-      if (drip) root.append(drip);
+      const tips = window.Impact.section(status);
+      if (tips) root.append(tips);
     }
 
     // Safety stop
@@ -233,19 +235,7 @@
       root.append(sec);
     }
 
-    // For the plumber
-    if (s.plumber_terms || (s.likely_parts_tools && s.likely_parts_tools.length)) {
-      const sec = section("For the plumber");
-      sec.classList.add("plumber");
-      if (s.plumber_terms) sec.append(el("p", null, s.plumber_terms));
-      if (s.likely_parts_tools && s.likely_parts_tools.length) {
-        sec.append(el("p", "muted", "Likely parts or tools:"));
-        const ul = el("ul");
-        s.likely_parts_tools.forEach((p) => ul.append(el("li", null, p)));
-        sec.append(ul);
-      }
-      root.append(sec);
-    }
+    // (The technical part for the plumber is in the landlord/plumber report, handover.js.)
 
     // Unknowns
     if (s.uncertainties && s.uncertainties.length) {
@@ -254,13 +244,27 @@
 
     // Actions
     const actions = el("div", "report-actions");
-    const share = el("button", "btn-primary", "Send to plumber or landlord");
-    share.onclick = () => shareReport(r, info, urgency);
+    actions.style.gridTemplateColumns = "repeat(2, minmax(0, 1fr))";
+    // Each button opens the report for that person first (B, handover.js); it is sent from there
+    const sendTo = (who) => () => {
+      if (!window.Handover) { shareReport(r, info, urgency); return; }
+      window.Handover.open(r, who);
+    };
+    const toLandlord = el("button", "btn-primary", "Report for my landlord");
+    toLandlord.onclick = sendTo("landlord");
+    const toPlumber = el("button", "btn-primary", "Report for a plumber");
+    toPlumber.onclick = sendTo("plumber");
     const print = el("button", "btn-secondary", "Save as PDF");
     print.onclick = () => window.print();
     const again = el("button", "btn-ghost", "Start another call");
     again.onclick = () => { window.location.href = window.location.pathname; };
-    actions.append(share, print, again);
+    actions.append(toLandlord, toPlumber, print, again);
+    if (status === "solved") {
+      const note = el("p", "muted", "Fixed? You can still let your landlord know.");
+      note.style.gridColumn = "1 / -1";
+      note.style.margin = "0";
+      actions.prepend(note);
+    }
     root.append(actions);
     root.append(el("p", "fineprint", "Made with Mama, an AI assistant. It does not replace a professional plumber."));
 
@@ -381,5 +385,8 @@
       keyframes: [],
     },
   };
-  if (params.has("demo")) render(DEMO_REPORT);
+  if (params.has("demo")) {
+    if (window.Handover && window.Handover.mode()) window.Handover.render(DEMO_REPORT);
+    else render(DEMO_REPORT);
+  }
 })();

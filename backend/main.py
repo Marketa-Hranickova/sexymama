@@ -458,6 +458,7 @@ def report(case_id: str):
         "events": case["events"],
         "keyframes": keyframes,
         "summary": case["summary"],
+        "started_at": case.get("started_at"),   # for the date on the landlord/plumber report
     }
 
 
