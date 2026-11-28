@@ -17,7 +17,7 @@ import uuid
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.responses import FileResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from google import genai
 from pydantic import BaseModel
@@ -396,6 +396,67 @@ def api_tools():
                     "parameters": {"type": "object", "properties": props},
                     "required": decl["parameters"]["required"]})
     return out
+
+
+# ---------- ElevenLabs voice (frontend/eleven.js) ----------
+# Gemini still decides what to say; eleven.js sends each sentence here and plays the MP3.
+# The key stays on the server. Voice IDs per persona come from .env.
+
+import urllib.error
+import urllib.request
+
+TTS_CACHE: dict = {}          # (voice, text) -> mp3 bytes, so repeated sentences are instant
+TTS_CACHE_MAX = 200
+
+
+def _tts_voice(persona: str) -> str:
+    """Voice ID for a persona; falls back to the default voice."""
+    name = {"mama": "ELEVENLABS_VOICE_MAMA", "daddy": "ELEVENLABS_VOICE_DADDY"}.get(persona, "ELEVENLABS_VOICE_DEFAULT")
+    return (os.getenv(name) or os.getenv("ELEVENLABS_VOICE_DEFAULT") or "").strip()
+
+
+@app.get("/api/tts/available")
+def api_tts_available(persona: str = "default"):
+    return {"available": bool(os.getenv("ELEVENLABS_API_KEY") and _tts_voice(persona))}
+
+
+class TTSRequest(BaseModel):
+    text: str
+    persona: str = "default"
+
+
+@app.post("/api/tts")
+def api_tts(body: TTSRequest):
+    key = os.getenv("ELEVENLABS_API_KEY")
+    voice = _tts_voice(body.persona)
+    text = body.text.strip()[:1000]
+    if not key or not voice:
+        raise HTTPException(503, "ElevenLabs is not set up")
+    if not text:
+        raise HTTPException(400, "empty text")
+    cache_key = (voice, text)
+    if cache_key in TTS_CACHE:
+        return Response(TTS_CACHE[cache_key], media_type="audio/mpeg")
+    payload = json.dumps({"text": text,
+                          "model_id": os.getenv("ELEVENLABS_MODEL") or "eleven_flash_v2_5"}).encode()
+    req = urllib.request.Request(
+        f"https://api.elevenlabs.io/v1/text-to-speech/{voice}?output_format=mp3_22050_32",
+        data=payload, method="POST",
+        headers={"xi-api-key": key, "Content-Type": "application/json", "Accept": "audio/mpeg"})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            audio = r.read()
+    except urllib.error.HTTPError as e:
+        detail = e.read()[:300].decode("utf-8", "replace")
+        print(f"[tts] ElevenLabs error {e.code}: {detail}")
+        raise HTTPException(502, f"ElevenLabs error {e.code}")
+    except Exception as e:
+        print(f"[tts] ElevenLabs failed: {e}")
+        raise HTTPException(502, "ElevenLabs failed")
+    if len(TTS_CACHE) >= TTS_CACHE_MAX:
+        TTS_CACHE.pop(next(iter(TTS_CACHE)))
+    TTS_CACHE[cache_key] = audio
+    return Response(audio, media_type="audio/mpeg")
 
 
 class ToolCall(BaseModel):
