@@ -50,6 +50,8 @@ PROMPT = """You write a short report for a plumber about a leak that a tenant tr
 Rules:
 - Use ONLY the call events below. Do not invent facts.
 - Events of type "user_said" are the tenant's own words; "ai_said" are the AI assistant's words. The AI's words are NOT facts: never report something as seen or confirmed only because the AI said it.
+- timeline "time": copy the event's time if it has one; if it has no time, use an empty string "". Never invent times.
+- "tried" is only for repair steps the tenant actually did (closing a valve, tightening by hand, a towel test). Showing the camera is not a repair step.
 - Do not draw conclusions that the events do not state. Example: if the events only say the status is not_solved, do NOT write "the leak persists".
 - urgency: "high" only if there was a safety stop (escalate_safety) or spraying water; "unknown" if the events do not show how urgent it is. Never guess.
 - likely_parts_tools: only parts that were named or seen in the events; otherwise an empty list.
