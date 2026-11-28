@@ -139,10 +139,21 @@ endBtn.addEventListener("click", async () => {
   emit("call:finished", { sessionId, transcript });
 });
 
-// Show the camera in the existing <video id="camera"> once the call is up
-window.addEventListener("call:connected", () => {
+// Show the camera in the existing <video id="camera"> once the call is up.
+// The engine starts the mic first and the camera after it, so on a phone "connected"
+// often arrives before the camera exists: wait for it (up to 15 s) instead of giving up.
+function showCameraPreview(triesLeft = 50) {
   const v = Engine.getVideoElement();
-  if (v) cameraEl.srcObject = v.srcObject;
+  if (v && v.srcObject) {
+    cameraEl.srcObject = v.srcObject;
+    cameraEl.play().catch(() => {});   // iOS Safari sometimes needs an explicit play()
+    return;
+  }
+  if (triesLeft > 0 && Engine.running) setTimeout(() => showCameraPreview(triesLeft - 1), 300);
+}
+
+window.addEventListener("call:connected", () => {
+  showCameraPreview();
   startBtn.hidden = true;
   endBtn.hidden = false;
 });
