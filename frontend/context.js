@@ -28,7 +28,7 @@
         `[APP CONTEXT - chosen by the user on the start screen, not spoken] Problem: ${problem}. ` +
         `DIY level: ${level} Do not ask again what the problem is in general; still ask where exactly, ` +
         "since when, what they tried and which tools they have. All safety rules apply as always. " +
-        "Start in English; switch to German only if the user speaks German or asks for it. Never any other language."
+        "Speak English by default; German only if the user speaks German or asks for it. Never mix languages, never any other language."
       );
     } catch (err) {
       console.warn("Could not send app context:", err);
