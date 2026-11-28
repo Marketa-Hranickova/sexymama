@@ -40,7 +40,7 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], all
 # ---------- small helpers ----------
 
 def _case_dir(case_id: str) -> str:
-    if not re.fullmatch(r"[a-f0-9]{8}", case_id):
+    if not re.fullmatch(r"[a-f0-9-]{8,36}", case_id):
         raise HTTPException(400, "Bad case id")
     return os.path.join(DATA_DIR, case_id)
 
@@ -319,3 +319,125 @@ app.mount("/app", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend
 @app.get("/")
 def root():
     return RedirectResponse("/app/")
+
+
+# ---------- /api/... routes used by A's frontend (frontend/app.js, engine.js) ----------
+# They reuse the same case storage. A's session_id is used as the case id.
+
+def _ensure_case(case_id: str) -> None:
+    if not os.path.exists(os.path.join(_case_dir(case_id), "case.json")):
+        os.makedirs(_case_dir(case_id), exist_ok=True)
+        _save({"case_id": case_id, "started_at": time.time(), "events": [],
+               "ai_status": "in_progress", "user_status": None, "summary": None})
+
+
+@app.post("/api/token")
+def api_token():
+    return token()
+
+
+@app.get("/api/prompt")
+def api_prompt():
+    with open(PROMPT_FILE, encoding="utf-8") as f:
+        return {"prompt": f.read()}
+
+
+@app.get("/api/tools")
+def api_tools():
+    """Tools in the format A's makeTool() expects: lowercase JSON schema, 'required' at the top level."""
+    with open(TOOLS_FILE, encoding="utf-8") as f:
+        tools = json.load(f)
+    out = []
+    for decl in _function_declarations(tools):
+        props = {}
+        for name, spec in decl["parameters"]["properties"].items():
+            props[name] = {"type": "string", **({"enum": spec["enum"]} if "enum" in spec else {})}
+        out.append({"name": decl["name"], "description": decl["description"],
+                    "parameters": {"type": "object", "properties": props},
+                    "required": decl["parameters"]["required"]})
+    return out
+
+
+class ToolCall(BaseModel):
+    session_id: str
+    name: str
+    args: dict = {}
+    image: Optional[str] = None  # data URL from Engine.snapshot(), only for capture_keyframe
+
+
+@app.post("/api/tool")
+def api_tool(body: ToolCall):
+    """One tool call from the Live session. Always answers {"result": ...} so the AI can continue."""
+    case_id = body.session_id
+    _ensure_case(case_id)
+    a = body.args or {}
+    if body.name == "log_finding":
+        confidence = a.get("confidence") or a.get("severity") or "medium"
+        if confidence not in ("low", "medium", "high"):
+            confidence = "medium"
+        add_finding(case_id, Finding(what=a.get("what") or a.get("text") or "", where=a.get("where", ""),
+                                     confidence=confidence))
+    elif body.name == "capture_keyframe":
+        caption = a.get("caption") or a.get("reason") or ""
+        if body.image:
+            add_keyframe(case_id, Keyframe(caption=caption, image_base64=body.image))
+        else:
+            _add_event(case_id, {"type": "capture_keyframe", "file": "", "caption": caption + " (no image)"})
+    elif body.name == "set_status":
+        status = a.get("status")
+        if status in ("in_progress", "solved", "not_solved", "unsure"):
+            set_ai_status(case_id, Status(status=status))
+    elif body.name == "escalate_safety":
+        escalate_safety(case_id, Safety(reason=a.get("reason", "")))
+    else:
+        return {"result": f"unknown tool {body.name}"}
+    return {"result": "ok"}
+
+
+class ApiDecision(BaseModel):
+    session_id: str
+    status: Literal["solved", "not_solved", "unsure"]
+
+
+@app.post("/api/decision")
+def api_decision(body: ApiDecision):
+    """The user's own final tap (Solved / Not solved / Not sure). Call this BEFORE /api/summary."""
+    _ensure_case(body.session_id)
+    return user_decision(body.session_id, Decision(status=body.status))
+
+
+class TranscriptLine(BaseModel):
+    speaker: str
+    text: str
+
+
+class ApiSummary(BaseModel):
+    session_id: str
+    transcript: list[TranscriptLine] = []
+
+
+@app.post("/api/summary")
+def api_summary(body: ApiSummary):
+    """End of call: store the transcript, then build the summary from tool events + transcript."""
+    case_id = body.session_id
+    _ensure_case(case_id)
+    case = _load(case_id)
+    case["transcript"] = [line.model_dump() for line in body.transcript]
+    _save(case)
+    # The summary model gets the transcript as extra events (marked as spoken words, not checked facts).
+    events = list(case["events"]) + [
+        {"type": "user_said" if line.speaker == "user" else "ai_said", "text": line.text.strip()}
+        for line in body.transcript if line.text.strip()
+    ]
+    if not events:
+        raise HTTPException(400, "No events and no transcript")
+    try:
+        data = make_summary(events).model_dump()
+    except Exception as error:
+        raise HTTPException(502, f"Summary failed: {error}")
+    if case["user_status"]:
+        data["status"] = case["user_status"]
+    case = _load(case_id)
+    case["summary"] = data
+    _save(case)
+    return {"case_id": case_id, "summary": data, "report_url": f"/case/{case_id}/report"}
