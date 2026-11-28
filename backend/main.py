@@ -543,6 +543,10 @@ def api_tool(body: ToolCall):
             set_ai_status(case_id, Status(status=status))
     elif body.name == "escalate_safety":
         escalate_safety(case_id, Safety(reason=a.get("reason", "")))
+    elif body.name == "end_call":  # C: the app hangs up after the AI's goodbye
+        outcome = a.get("outcome") if a.get("outcome") in ("solved", "plumber", "emergency", "user_asked") else "user_asked"
+        _add_event(case_id, {"type": "end_call", "outcome": outcome})
+        return {"result": "The app hangs up after your next sentence. Say one short goodbye now. Do not call any other tool."}
     else:
         return {"result": f"unknown tool {body.name}"}
     if body.name in ("log_finding", "capture_keyframe"):
@@ -591,7 +595,8 @@ def _basic_summary(case: dict, events: list) -> dict:
                 "user_action": lambda: f"Tenant did: {e.get('what', '')}",
                 "capture_keyframe": lambda: f"Photo: {e.get('caption', '')}",
                 "escalate_safety": lambda: f"Safety stop: {e.get('reason', '')}",
-                "user_decision": lambda: f"Tenant decided: {e.get('status', '')}"}.get(t)
+                "user_decision": lambda: f"Tenant decided: {e.get('status', '')}",
+                "end_call": lambda: f"Call ended ({e.get('outcome', '')})"}.get(t)
         if text:
             timeline.append({"time": e.get("time", ""), "event": text()})
     return {

@@ -31,7 +31,7 @@
 
   // ---------- helpers ----------
   function show(id) {
-    ["welcome-screen", "setup-screen", "persona-screen", "call-screen", "safety-screen",
+    ["welcome-screen", "setup-screen", "persona-screen", "call-screen", "safety-screen", "emergency-screen",
      "decision-screen", "report-loading", "report-screen"].forEach((s) => {
       const el = $(s);
       if (el) el.hidden = s !== id;
@@ -136,6 +136,17 @@
     if (s.location) pills.append(el("span", "pill pill-plain", s.location));
     head.append(pills);
     root.append(head);
+
+    // Money (prices: AK price data, see the pitch)
+    const money = el("section", `money money-${status === "solved" ? "saved" : "check"}`);
+    if (status === "solved") {
+      money.append(el("p", "money-big", "You saved about €126"));
+      money.append(el("p", null, "That's a typical plumber call-out in Austria. You fixed it yourself."));
+    } else {
+      money.append(el("p", "money-big", "Fair price check"));
+      money.append(el("p", null, "A normal plumber call-out is about €126. Weekend \"emergency\" offers can go up to €940, so ask for the price before they come."));
+    }
+    root.append(money);
 
     // Safety stop
     if (safety.length) {
