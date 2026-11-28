@@ -264,7 +264,77 @@
     root.append(actions);
     root.append(el("p", "fineprint", "Made with Mama, an AI assistant. It does not replace a professional plumber."));
 
+    buildPrintSheet(r, s, status, urgency, safety, frames, tried);
     show("report-screen");
+  }
+
+  // ---------- "Save as PDF": one plain page for the plumber (only this is printed) ----------
+  function buildPrintSheet(r, s, status, urgency, safety, frames, tried) {
+    let sheet = $("print-sheet");
+    if (!sheet) {
+      sheet = el("article");
+      sheet.id = "print-sheet";
+      $("report-screen").append(sheet);
+    }
+    sheet.replaceChildren();
+    const STATUS_PRINT = { solved: "Fixed by the tenant", not_solved: "Needs a plumber", unsure: "Not sure", in_progress: "Not finished" };
+    const today = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+
+    const head = el("header", "ps-head");
+    head.append(el("h1", null, "Plumbing job summary"));
+    head.append(el("p", null, `${today}${r.case_id ? " · Case " + String(r.case_id).slice(0, 8) : ""}`));
+    sheet.append(head);
+
+    const facts = el("dl", "ps-facts");
+    const fact = (k, v) => { if (!v) return; facts.append(el("dt", null, k)); facts.append(el("dd", null, v)); };
+    fact("Status", STATUS_PRINT[status] || status);
+    fact("Urgency", urgency === "unknown" ? "" : URGENCY[urgency]);
+    fact("Where", s.location);
+    sheet.append(facts);
+
+    if (safety.length) {
+      const box = el("p", "ps-safety");
+      box.textContent = "SAFETY STOP: " + safety.map((e) => e.reason || "danger").join("; ");
+      sheet.append(box);
+    }
+
+    const block = (title, text) => {
+      if (!text) return;
+      sheet.append(el("h2", null, title));
+      sheet.append(el("p", null, text));
+    };
+    const list = (title, items) => {
+      if (!items || !items.length) return;
+      sheet.append(el("h2", null, title));
+      const ul = el("ul");
+      items.forEach((t) => ul.append(el("li", null, t)));
+      sheet.append(ul);
+    };
+    block("Problem", s.plumber_terms || s.problem_summary || "Not recorded.");
+    block("Right now", s.current_state);
+    list("Already tried by the tenant", tried);
+    list("Likely parts or tools", s.likely_parts_tools);
+    list("Not checked", s.uncertainties);
+
+    const pics = frames.slice(0, 4);
+    if (pics.length) {
+      sheet.append(el("h2", null, "Photos"));
+      const grid = el("div", "ps-photos");
+      pics.forEach((k) => {
+        const fig = el("figure");
+        const img = el("img");
+        img.src = k.url || "";
+        img.alt = k.caption || "Photo";
+        img.onerror = () => fig.remove();
+        fig.append(img, el("figcaption", null, k.caption || ""));
+        grid.append(fig);
+      });
+      sheet.append(grid);
+    }
+
+    const link = r.case_id ? `${window.location.origin}${window.location.pathname}?case=${encodeURIComponent(r.case_id)}` : "";
+    sheet.append(el("p", "ps-foot",
+      `Made with Mama, an AI helper, from a video call with the tenant. The tenant confirmed the status. Not a professional inspection.${link ? " Online version: " + link : ""}`));
   }
 
   function section(title) {
