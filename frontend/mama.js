@@ -171,20 +171,49 @@
   window.addEventListener("call:ai-text", () => { if (aiTurn.length < 40) $("you-said").hidden = true; });
 
   // Photo for the report (same tool the AI uses, with the camera image)
-  $("snap-btn").onclick = async () => {
+  async function takePhoto(caption = "Photo you took") {
     if (phase !== "live" || !window.Engine) return;
-    const image = Engine.snapshot();
-    if (!image) return;
+    let image = null;
+    try { image = Engine.snapshot(); } catch (err) {}
+    if (!image) { toast("Camera not ready yet."); return; }
     snaps += 1;
     $("snap-count").textContent = snaps; $("snap-count").hidden = false;
     $("flash").hidden = false; setTimeout(() => { $("flash").hidden = true; }, 260);
     try {
       await fetch("/api/tool", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ session_id: sessionId, name: "capture_keyframe", args: { caption: "Photo you took" }, image }) });
+        body: JSON.stringify({ session_id: sessionId, name: "capture_keyframe", args: { caption }, image }) });
       toast("Photo saved for the report.");
     } catch (err) { toast("Photo not saved. Is the backend running?"); }
-  };
+  }
+  $("snap-btn").onclick = () => takePhoto();
 
+  // ---------- Hands-free voice commands ----------
+  // Uses the transcript of what the user says (call:user-text), no extra microphone.
+  // "Mama, photo" / "take a picture" -> photo.  "Mama, hang up" / "end the call" -> hang up.
+  // Transcript chunks can split words ("Ma" + "ma, pho" + "to"), so we match on the text without spaces.
+  const VOICE = [
+    { name: "photo",  re: /(take|snap)(a|the)?(photo|picture|pic)|(mama|mamma|mom|mum)(photo|picture|pic|snap)|mama(mach)?(ein)?foto/ },
+    { name: "hangup", re: /hang(it)?up|end(the|this)?call|(mama|mamma)(bye|stopthecall)|auflegen/ },
+  ];
+  let heard = "", lastCommand = 0;
+  function voiceCommand(chunk) {
+    if (phase !== "live") return;
+    heard = (heard + chunk).toLowerCase().replace(/[^a-zäöüß]+/g, "").slice(-60);
+    if (Date.now() - lastCommand < 4000) { heard = ""; return; }   // one command at a time
+    const cmd = VOICE.find((c) => c.re.test(heard));
+    if (!cmd) return;
+    lastCommand = Date.now();
+    heard = "";
+    if (cmd.name === "photo") {
+      toast("You said “photo”.");
+      takePhoto("Photo you asked for");
+    } else {
+      toast("You said “hang up”.");
+      $("end-btn").click();                              // same as the Hang up button
+    }
+  }
+  window.addEventListener("call:user-text", (e) => voiceCommand((e.detail && e.detail.text) || ""));
+  window.addEventListener("call:ai-text", () => { heard = ""; });
 
   // ---------- Safety ----------
   function hazardFrom(text) {
