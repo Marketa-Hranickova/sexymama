@@ -278,6 +278,13 @@
     }
   });
 
+  // B's safety net (safety_net.js): words like "socket" or "gas", or the camera check, stop the call too
+  window.addEventListener("call:safety-net", (e) => {
+    const d = e.detail || {};
+    phase = "stopped";
+    showStop(hazardFrom(`${d.word || ""} ${d.reason || ""}`), d.category === "camera" ? "Camera check" : "Safety net", d.reason);
+  });
+
   // The user reports a danger
   $("danger-btn").onclick = () => { $("danger-sheet").hidden = false; };
   $("close-danger").onclick = () => { $("danger-sheet").hidden = true; };

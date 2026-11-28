@@ -236,6 +236,10 @@ body.speaking .eq span { animation: bar .8s ease-in-out infinite alternate; }
 .pop { animation: pop .35s cubic-bezier(.2, 1.4, .4, 1) both; }
 @keyframes pop { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 
+/* B's safety net notes (safety_net.js adds them to the call screen) */
+#safety-caution { margin: 0 14px !important; border: 3px solid var(--ink); border-radius: 16px !important; background: #FFD84D !important; color: var(--ink) !important; }
+#vision-paused { margin: 0 !important; padding: 0 14px; font-size: 12px !important; color: var(--on-bg) !important; opacity: .8; }
+
 /* Safety stop: always red */
 .stop { --line: #242B48; background: #C8232C; color: var(--cream); gap: 14px; padding-top: 30px; }
 .stop-h { font-size: 76px !important; line-height: .85; text-shadow: 4px 4px 0 var(--ink); }
