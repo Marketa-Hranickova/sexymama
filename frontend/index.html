@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>AI Plumber</title>
+  <title>Mama</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -22,13 +25,36 @@
     <p id="safety-reason"></p>
   </section>
 
+  <!-- End of call: the user decides (C). The tap is the final status. -->
+  <section id="decision-screen" hidden>
+    <p class="report-kicker">Call ended</p>
+    <h1>Did it work?</h1>
+    <p class="decision-help">Look at the paper towel under the joint. You decide, not Mama.</p>
+    <div class="decision-buttons">
+      <button class="decide decide-solved" data-decision="solved">Yes, it's dry</button>
+      <button class="decide decide-not" data-decision="not_solved">No, still wet</button>
+      <button class="decide decide-unsure" data-decision="unsure">Not sure</button>
+    </div>
+  </section>
+
+  <!-- Waiting for the summary (C) -->
+  <section id="report-loading" hidden>
+    <div class="spinner" aria-hidden="true"></div>
+    <p id="loading-text" role="status">Mama is writing the summary for your plumber…</p>
+    <button id="loading-retry" class="btn-secondary" hidden>Try again</button>
+  </section>
+
   <!-- Report screen (C) -->
   <section id="report-screen" hidden>
-    <h1>Summary for your plumber</h1>
     <div id="report-content"></div>
   </section>
+
+  <div id="toast" role="status" hidden></div>
 
   <script src="geminilive.js"></script>
   <script src="mediaUtils.js"></script>
   <script src="engine.js"></script>
   <script src="app.js"></script>
+  <script src="report.js"></script>
+</body>
+</html>

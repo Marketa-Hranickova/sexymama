@@ -130,8 +130,8 @@ startBtn.addEventListener("click", async () => {
 endBtn.addEventListener("click", async () => {
   Engine.stop();
   endBtn.hidden = true;
-  const summary = await postJSON(API.summary, { session_id: sessionId, transcript });
-  emit("call:summary", { summary, transcript });   // C shows the report from this
+  // C (report.js) asks "Did it work?", saves the user's decision, then makes the summary and shows the report.
+  emit("call:finished", { sessionId, transcript });
 });
 
 // Show the camera in the existing <video id="camera"> once the call is up
@@ -181,9 +181,4 @@ window.addEventListener("call:tool", (e) => {
   }
 });
 
-window.addEventListener("call:summary", (e) => {
-  // TODO (C): build the real report page from e.detail.summary (see contract/summary_schema.json)
-  document.getElementById("report-content").textContent =
-    e.detail.summary ? JSON.stringify(e.detail.summary, null, 2) : "Summary not available yet.";
-  document.getElementById("report-screen").hidden = false;
-});
+// End of call and report page: see report.js (C).
