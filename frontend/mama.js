@@ -153,7 +153,9 @@
   const sample = new Audio();
   function playSample(key) {
     stopSample();
-    sample.src = `voices/${key}.mp3`;
+    // .wav = made by backend/make_voice_samples.py with the real call voice; .mp3 = A's old clip as a fallback
+    sample.onerror = () => { sample.onerror = null; sample.src = `voices/${key}.mp3`; sample.play().catch(() => {}); };
+    sample.src = `voices/${key}.wav?v=${Date.now()}`;   // no caching, so a new clip is heard at once
     sample.play().catch(() => {});
   }
   function stopSample() { sample.pause(); try { sample.currentTime = 0; } catch (e) {} }

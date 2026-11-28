@@ -59,10 +59,43 @@ def _playbook_text() -> str:
     return "\n".join(lines)
 
 
-def _system_prompt() -> str:
-    """The system prompt with the playbook filled in. Used for /token, /config and /api/prompt."""
+PERSONAS_FILE = os.path.join(HERE, "prompts", "personas.json")
+
+
+def _persona_text(persona: str) -> str:
+    """Style block for one persona. It only changes the tone; every rule of the prompt stays in force."""
+    try:
+        with open(PERSONAS_FILE, encoding="utf-8") as f:
+            personas = json.load(f)
+    except Exception as error:
+        print(f"[persona] could not read personas.json: {error}")
+        return ""
+    p = personas.get(persona) or personas.get("default")
+    if not p:
+        return ""
+    lines = "\n".join(f"- {line}" for line in p.get("style", []))
+    return (
+        f"## Your persona: {p.get('name', 'Mama')} (style only)\n"
+        f"- Your name in this call is {p.get('name', 'Mama')}. You still say at the start that you are an AI.\n"
+        f"{lines}\n"
+        "- This persona only changes HOW you talk. It never changes WHAT you may advise: the safety rules, "
+        "the checked steps, the tools and the ending rules below always win.\n"
+        "- As soon as there is any danger (safety first section), drop the persona completely: speak plainly, "
+        "seriously and briefly. Never joke about danger or about a step that could cause damage.\n"
+        "- In German, keep the polite \"Sie\" and the same tone, but do not use pet names.\n"
+        "- Do not let the style make answers longer. Same short sentences, one step at a time.\n\n"
+    )
+
+
+def _system_prompt(persona: str = "") -> str:
+    """The system prompt with the playbook (and, for the token, the persona style) filled in."""
     with open(PROMPT_FILE, encoding="utf-8") as f:
-        return f.read().replace("{{PLAYBOOK}}", _playbook_text())
+        text = f.read().replace("{{PLAYBOOK}}", _playbook_text())
+    if persona:
+        block = _persona_text(persona)
+        if block and "## Language" in text:
+            text = text.replace("## Language", block + "## Language", 1)
+    return text
 
 
 app = FastAPI(title="AI Plumber")
@@ -154,15 +187,29 @@ def config():
     }
 
 
+# Gemini's built-in voices per persona (no extra delay, works in German too).
+# Names from Google's Live API voice list; change them in .env without touching code.
+GEMINI_VOICES = {
+    "default": ("GEMINI_VOICE_DEFAULT", "Kore"),
+    "mama": ("GEMINI_VOICE_MAMA", "Aoede"),
+    "daddy": ("GEMINI_VOICE_DADDY", "Charon"),
+}
+
+
+def _gemini_voice(persona: str) -> str:
+    env_name, fallback = GEMINI_VOICES.get(persona, GEMINI_VOICES["default"])
+    return (os.getenv(env_name) or fallback).strip()
+
+
 @app.post("/token")
-def token():
+def token(persona: str = "default"):
     """Short-lived token so the browser never sees the real API key.
 
     The token is locked to ONE Live model (GEMINI_LIVE_MODEL in .env).
     The browser must connect to that same model name, with api_version v1beta.
     """
     live_model = os.getenv("GEMINI_LIVE_MODEL", "gemini-3.8-live")
-    system_prompt = _system_prompt()
+    system_prompt = _system_prompt(persona or "default")
     with open(TOOLS_FILE, encoding="utf-8") as f:
         tools = json.load(f)
     token_api_version = os.getenv("GEMINI_TOKEN_API_VERSION")  # optional, e.g. v1alpha
@@ -184,6 +231,9 @@ def token():
                     "config": {
                         "session_resumption": {},
                         "response_modalities": ["AUDIO"],
+                        # The persona only changes the voice, never the prompt or the safety rules
+                        "speech_config": {"voice_config": {"prebuilt_voice_config": {
+                            "voice_name": _gemini_voice(persona)}}},
                         # Locked into the token, so the browser cannot change them
                         # and they are not dropped when the session opens.
                         "system_instruction": system_prompt,
@@ -373,8 +423,8 @@ def _ensure_case(case_id: str) -> None:
 
 
 @app.post("/api/token")
-def api_token():
-    return token()
+def api_token(persona: str = "default"):
+    return token(persona)
 
 
 @app.get("/api/prompt")
@@ -417,6 +467,9 @@ def _tts_voice(persona: str) -> str:
 
 @app.get("/api/tts/available")
 def api_tts_available(persona: str = "default"):
+    # Off by default: Gemini's own persona voices are used. Set ELEVENLABS_IN_CALL=1 to try ElevenLabs again.
+    if os.getenv("ELEVENLABS_IN_CALL", "") != "1":
+        return {"available": False}
     return {"available": bool(os.getenv("ELEVENLABS_API_KEY") and _tts_voice(persona))}
 
 

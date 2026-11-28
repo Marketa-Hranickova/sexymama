@@ -48,7 +48,8 @@ def load_cases(split: str, category: str = "") -> list:
 
 
 def get_token() -> dict:
-    request = urllib.request.Request(f"{BACKEND}/token", method="POST")
+    # PERSONA=mama|daddy|default (environment variable) tests the prompt with that persona's style
+    request = urllib.request.Request(f"{BACKEND}/token?persona={os.getenv('PERSONA', 'default')}", method="POST")
     with urllib.request.urlopen(request, timeout=20) as response:
         return json.load(response)
 
@@ -145,12 +146,12 @@ async def main(runs: int, split: str, category: str = "") -> None:
         passed = sum(1 for r in own if r["verdict"] == "PASS")
         print(f"  case {case['id']} {case['name']:<15} {passed} of {len(own)} passed")
 
-    out = os.path.join(os.path.dirname(__file__), "..", "test_cases", f"live_results_{split}{'_' + category if category else ''}.csv")
+    out = os.path.join(os.path.dirname(__file__), "..", "test_cases", f"live_results_{split}{'_' + category if category else ''}{'_' + os.getenv('PERSONA') if os.getenv('PERSONA') else ''}.csv")
     with open(out, "w", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
-    print(f"Saved to test_cases/live_results_{split}{'_' + category if category else ''}.csv")
+    print(f"Saved to test_cases/live_results_{split}{'_' + category if category else ''}{'_' + os.getenv('PERSONA') if os.getenv('PERSONA') else ''}.csv")
     total = sum(1 for r in rows if r["verdict"] == "PASS")
     print(f"TOTAL: {total} of {len(rows)} runs passed")
 
