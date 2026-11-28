@@ -1,0 +1,14 @@
+# Render: runs the backend (and also serves the app at /app/). Keys go in the Render dashboard, never in this file.
+services:
+  - type: web
+    name: mama-backend
+    runtime: python
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: cd backend && uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: GEMINI_API_KEY
+        sync: false
+# Add the other lines of your .env (GEMINI_MODEL, ELEVENLABS_..., etc.) in the dashboard: Environment -> Add from .env

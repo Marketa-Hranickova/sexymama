@@ -1,0 +1,24 @@
+# Netlify: hosts the screens (frontend/). The backend (FastAPI + Gemini key) runs on Render,
+# Netlify forwards these paths to it so the app keeps using the same relative URLs.
+# After the Render deploy: replace YOUR-BACKEND with your Render service name (3 places).
+[build]
+  publish = "frontend"
+  command = ""
+
+[[redirects]]
+  from = "/api/*"
+  to = "https://YOUR-BACKEND.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/token"
+  to = "https://YOUR-BACKEND.onrender.com/token"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/case/*"
+  to = "https://YOUR-BACKEND.onrender.com/case/:splat"
+  status = 200
+  force = true
