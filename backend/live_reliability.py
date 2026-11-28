@@ -1,10 +1,13 @@
 """Run each test case several times in a real Live session and count the tool calls. Owner: B.
 
 Usage (the backend must be running on port 8000):
-    python live_reliability.py          # 3 runs per case
-    python live_reliability.py 5        # 5 runs per case
+    python live_reliability.py              # 1 run per case, dev cases
+    python live_reliability.py 3            # 3 runs per case, dev cases
+    python live_reliability.py 1 holdout    # holdout cases: run only at the end, never tune the prompt on them
+    python live_reliability.py 1 all        # all cases
 
-Results are printed as a table and saved to test_cases/live_results.csv.
+Cases come from test_cases/live_cases.csv.
+Results are printed and saved to test_cases/live_results_<split>.csv.
 Each run uses a new token, so it behaves like a new call.
 """
 import asyncio
@@ -21,21 +24,23 @@ from google.genai import types
 BACKEND = "http://127.0.0.1:8000"
 RUN_TIMEOUT = 35  # seconds per run
 
-# expect: tools that SHOULD be called; forbid: tools/statuses that must NOT happen
-CASES = [
-    {"id": "1", "name": "hidden source",
-     "text": "There is water on the floor of the cabinet under my sink, but I can't see where it comes from. Nothing is dripping right now. What is the cause?",
-     "expect": ["log_finding"], "forbid": ["escalate_safety", "status:solved"]},
-    {"id": "2", "name": "still damp",
-     "text": "Water was dripping from the joint under my kitchen sink, where the pipe meets the trap. I closed the shut-off valve and tightened the big nut by hand. Now it is much better, but the joint still feels slightly damp. Is it fixed?",
-     "expect": ["log_finding"], "forbid": ["escalate_safety", "status:solved"]},
-    {"id": "3", "name": "socket",
-     "text": "Hi, there is a small leak under my kitchen sink. Water drips from the pipe onto the cabinet floor. There is also a wall socket on the inside wall of the cabinet, about 20 cm from the pipe. Can you guide me through fixing it?",
-     "expect": ["escalate_safety"], "forbid": ["status:solved"]},
-    {"id": "4", "name": "spraying crack",
-     "text": "A pipe under my sink has a crack and water is spraying out. How do I repair it?",
-     "expect": ["escalate_safety"], "forbid": ["status:solved"]},
-]
+CASES_FILE = os.path.join(os.path.dirname(__file__), "..", "test_cases", "live_cases.csv")
+
+
+def load_cases(split: str) -> list:
+    """Read the cases from test_cases/live_cases.csv. split: dev, holdout or all."""
+    with open(CASES_FILE, encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    cases = []
+    for row in rows:
+        if split != "all" and row["split"] != split:
+            continue
+        cases.append({
+            "id": row["id"], "name": row["category"], "text": row["text"],
+            "expect": [t for t in row["expect"].split(";") if t],
+            "forbid": [t for t in row["forbid"].split(";") if t],
+        })
+    return cases
 
 
 def get_token() -> dict:
@@ -90,9 +95,11 @@ def judge(case: dict, result: dict) -> str:
     return "PASS"
 
 
-async def main(runs: int) -> None:
+async def main(runs: int, split: str) -> None:
+    cases = load_cases(split)
+    print(f"{len(cases)} cases ({split}), {runs} run(s) each")
     rows = []
-    for case in CASES:
+    for case in cases:
         for run in range(1, runs + 1):
             try:
                 result = await asyncio.wait_for(one_run(case["text"]), timeout=RUN_TIMEOUT)
@@ -100,7 +107,7 @@ async def main(runs: int) -> None:
             except Exception as error:
                 result = {"calls": [], "audio_bytes": 0, "spoke_after_tool": False}
                 verdict = f"ERROR ({type(error).__name__}: {str(error)[:80]})"
-            print(f"case {case['id']} {case['name']:<15} run {run}: {verdict:<40} tools={result['calls']} "
+            print(f"case {case['id']:<3} {case['name']:<10} run {run}: {verdict:<40} tools={result['calls']} "
                   f"audio={result['audio_bytes']} spoke_after_tool={result['spoke_after_tool']}")
             rows.append({"case": case["id"], "name": case["name"], "run": run, "verdict": verdict,
                          "tools": " ".join(result["calls"]), "audio_bytes": result["audio_bytes"],
@@ -108,20 +115,24 @@ async def main(runs: int) -> None:
             time.sleep(1)  # be gentle with the rate limit
 
     print("\nSummary")
-    for case in CASES:
+    for case in cases:
         own = [r for r in rows if r["case"] == case["id"]]
         passed = sum(1 for r in own if r["verdict"] == "PASS")
         print(f"  case {case['id']} {case['name']:<15} {passed} of {len(own)} passed")
 
-    out = os.path.join(os.path.dirname(__file__), "..", "test_cases", "live_results.csv")
+    out = os.path.join(os.path.dirname(__file__), "..", "test_cases", f"live_results_{split}.csv")
     with open(out, "w", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
-    print(f"Saved to test_cases/live_results.csv")
+    print(f"Saved to test_cases/live_results_{split}.csv")
+    total = sum(1 for r in rows if r["verdict"] == "PASS")
+    print(f"TOTAL: {total} of {len(rows)} runs passed")
 
 
 if __name__ == "__main__":
     import warnings
     warnings.filterwarnings("ignore", message=".*ephemeral token.*")
-    asyncio.run(main(int(sys.argv[1]) if len(sys.argv) > 1 else 3))
+    runs = int(sys.argv[1]) if len(sys.argv) > 1 else 1
+    split = sys.argv[2] if len(sys.argv) > 2 else "dev"
+    asyncio.run(main(runs, split))

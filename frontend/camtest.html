@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camera and mic test</title>
+<style>
+  body { font-family: -apple-system, sans-serif; margin: 16px; }
+  button { font-size: 18px; padding: 12px 16px; width: 100%; margin: 6px 0; }
+  video { width: 100%; background: #000; border-radius: 8px; margin-top: 8px; }
+  #log { white-space: pre-wrap; font-family: monospace; font-size: 14px; margin-top: 8px; }
+  .ok { color: green; } .bad { color: red; }
+</style>
+</head>
+<body>
+<h2>iPhone test: camera, mic, backend</h2>
+<button id="start">1. Start camera and microphone</button>
+<button id="health">2. Check backend</button>
+<button id="token">3. Get a Live token</button>
+<video id="video" autoplay playsinline muted></video>
+<div id="log"></div>
+
+<script>
+// Small page to prove the phone can use the camera, the microphone and our backend over HTTPS.
+const log = (text, ok = true) => {
+  const line = document.createElement("div");
+  line.className = ok ? "ok" : "bad";
+  line.textContent = (ok ? "OK  " : "ERR ") + text;
+  document.getElementById("log").appendChild(line);
+};
+
+log("Page secure (HTTPS or localhost): " + window.isSecureContext, window.isSecureContext);
+
+document.getElementById("start").onclick = async () => {
+  try {
+    // Back camera if the phone has one; audio for the voice call.
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "environment" }, audio: true,
+    });
+    document.getElementById("video").srcObject = stream;
+    log("Camera tracks: " + stream.getVideoTracks().length + ", mic tracks: " + stream.getAudioTracks().length);
+  } catch (error) {
+    log("Camera/mic failed: " + error.name + " - " + error.message, false);
+  }
+};
+
+document.getElementById("health").onclick = async () => {
+  try {
+    const data = await (await fetch("/health")).json();
+    log("Backend: " + JSON.stringify(data), data.ok);
+  } catch (error) {
+    log("Backend not reachable: " + error.message, false);
+  }
+};
+
+document.getElementById("token").onclick = async () => {
+  try {
+    const response = await fetch("/token", { method: "POST" });
+    const data = await response.json();
+    // Never show the token itself, only that we got one.
+    log(response.ok ? "Token received for model " + data.model : "Token failed: " + JSON.stringify(data), response.ok);
+  } catch (error) {
+    log("Token request failed: " + error.message, false);
+  }
+};
+</script>
+</body>
+</html>

@@ -5,3 +5,4 @@ __pycache__/
 .DS_Store
 backend/data/
 node_modules/
+backend/samples/images/
