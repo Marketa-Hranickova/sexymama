@@ -12,6 +12,8 @@ import os
 import re
 import threading
 import time
+import urllib.error
+import urllib.request
 import uuid
 
 from dotenv import load_dotenv
@@ -39,7 +41,6 @@ def _playbook_text() -> str:
     """Build the prompt section from playbook.json (the closed list of checked steps)."""
     with open(PLAYBOOK_FILE, encoding="utf-8") as f:
         pb = json.load(f)
-    steps = {s["id"]: s for s in pb["steps"]}
     lines = ["## Checked steps (closed list - the ONLY repair steps you may give)"]
     for level, title in ((1, "Level 1 - anyone, no tools"), (2, "Level 2 - only if the user says they want to try, and has the tool if the step needs one")):
         lines.append(f"### {title}")
@@ -534,9 +535,6 @@ def api_tools():
 # ---------- ElevenLabs voice (frontend/eleven.js) ----------
 # Gemini still decides what to say; eleven.js sends each sentence here and plays the MP3.
 # The key stays on the server. Voice IDs per persona come from .env.
-
-import urllib.error
-import urllib.request
 
 TTS_CACHE: dict = {}          # (voice, text) -> mp3 bytes, so repeated sentences are instant
 TTS_CACHE_MAX = 200

@@ -199,7 +199,7 @@ class GeminiLiveAPI {
     this.activityHandling = "ACTIVITY_HANDLING_UNSPECIFIED";
 
     this.serviceUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=${this.token}`;
-    console.log("Service URL (v1beta): ", this.serviceUrl);
+    // (No console.log of the URL here: it contains the access token.)
 
     this.connected = false;
     this.webSocket = null;
@@ -223,7 +223,7 @@ class GeminiLiveAPI {
       this.connected = false;
     };
 
-    console.log("Created Gemini Live API object: ", this);
+    console.log("Created Gemini Live API object");   // not the object: it holds the token
   }
 
   setProjectId(projectId) {
@@ -231,7 +231,7 @@ class GeminiLiveAPI {
   }
 
   setSystemInstructions(newSystemInstructions) {
-    console.log("setting system instructions: ", newSystemInstructions);
+    console.log("setting system instructions");   // not the text itself
     this.systemInstructions = newSystemInstructions;
   }
 
@@ -317,7 +317,7 @@ class GeminiLiveAPI {
   }
 
   setupWebSocketToService() {
-    console.log("connecting directly to: ", this.serviceUrl);
+    console.log("connecting to Gemini Live");   // not the URL: it contains the access token
 
     this.webSocket = new WebSocket(this.serviceUrl);
 
@@ -417,7 +417,7 @@ class GeminiLiveAPI {
     // Store the setup message for later access
     this.lastSetupMessage = sessionSetupMessage;
 
-    console.log("sessionSetupMessage: ", sessionSetupMessage);
+    // (No console.log of the setup message: it contains the system prompt.)
     this.sendMessage(sessionSetupMessage);
   }
 

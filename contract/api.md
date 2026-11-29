@@ -3,46 +3,53 @@
 Base URL while developing: http://127.0.0.1:8000 (run `uvicorn main:app --reload` in `backend/`).
 Interactive list of all endpoints: http://127.0.0.1:8000/docs
 
-## Before the call
-- `GET  /config`  -> `{live_model, system_prompt, tools}`. Use these to open the Live session.
-- `POST /token`   -> `{token, model, api_version}`. Use `token` as the API key in the browser, and connect to exactly `model`.
-- `POST /case`    -> `{case_id}`. Call once when the call starts.
+The app (frontend/) uses the `/api/...` routes. The `/case/...` routes are the storage underneath
+(and the report page reads them). The case id is the call's `session_id`.
 
-## During the call (call these when the AI calls a tool, or the user does something)
-- `POST /case/{id}/finding`      body `{what, where, confidence: low|medium|high}`   (tool log_finding)
-- `POST /case/{id}/keyframe`     body `{caption, image_base64}` JPEG                  (tool capture_keyframe)
-- `POST /case/{id}/status`       body `{status: in_progress|solved|not_solved|unsure}` (tool set_status)
-- `POST /case/{id}/safety`       body `{reason}`                                       (tool escalate_safety)
-- `POST /case/{id}/user_action`  body `{what}`  (user closed the valve, tightened the nut...)
+## Before the call
+- `POST /api/token?persona=default|mama|daddy` -> `{token, model, api_version}`.
+  The token is locked to one Live model and already contains the system prompt (with the persona's
+  style and the playbook), the tools and the persona's voice. The browser only connects with it.
+- `GET /api/tools` -> the tool list (from `contract/tools.json`).
+- `GET /api/playbook` -> the closed list of checked steps, problems, "not allowed" rules and sources
+  (used for the step cards).
+- `GET /api/safety_rules` -> word list for the safety net (`backend/safety_rules.json`).
+
+## During the call
+- `POST /api/tool` body `{session_id, name, args, image?}` -> `{result}` (sent back to the AI).
+
+| Tool call from the AI | What the backend does |
+|---|---|
+| `log_finding(what, where, confidence)` | saves a finding (the report is built from these) |
+| `capture_keyframe(caption)` | saves the camera frame (`image` = JPEG data URL from the browser) |
+| `show_step(step_id)` | logs which checked step was shown; `step_id` can only be an ID from `playbook.json` |
+| `set_status(status)` | the AI's suggestion only, never the final status |
+| `escalate_safety(reason)` | logs the safety stop (the browser shows the STOP screen) |
+| `end_call(outcome)` | logs the end; the app hangs up after the AI's goodbye |
+
+- `POST /api/vision_check` body `{session_id, image}` -> `{level: none|caution|stop|skipped|error, ...}`.
+  Independent camera safety check (every 20 s, at most one per case every 15 s).
 
 ## End of the call
-- `POST /case/{id}/decision`  body `{status: solved|not_solved|unsure}`  <- the user's own tap on "Solved / Not solved / Not sure". This is the final status.
-- `POST /case/{id}/summary`   -> summary JSON (see `summary_schema.json`). Takes a few seconds.
-- `GET  /case/{id}/report`    -> `{final_status, events, keyframes[{file,caption,time,url}], summary}` for the report page.
-- `GET  /case/{id}/frame/{file}` -> the JPEG of a keyframe (use the `url` from the report).
+- `POST /api/decision` body `{session_id, status: solved|not_solved|unsure}` <- the user's tap. This is the final status.
+- `POST /api/summary` body `{session_id, transcript}` -> summary JSON (see `summary_schema.json`).
+  Also starts marking the photos (red circles). If the AI summary fails, a basic summary without AI is returned.
+- `GET /case/{id}/report` -> `{case_id, final_status, ai_status, user_status, events, keyframes[{file, caption, time, url, marks}], summary, started_at}`.
+  `marks` = boxes `[ymin, xmin, ymax, xmax]` (0-1000) with a label, drawn by `frontend/frame_marks.js`.
+- `GET /case/{id}/frame/{file}` -> the JPEG of a keyframe.
 
-Notes
-- Unknown model name or API version for the token: ask B. The docs disagree, so both are settings in `.env` (`GEMINI_LIVE_MODEL`, `GEMINI_TOKEN_API_VERSION`).
+## Report pages (frontend)
+- `/app/?case=<id>` the tenant's report (`report.js`)
+- `/app/?case=<id>&for=landlord` or `&for=plumber` the handover report (`handover.js`, no prices)
+- `/app/?demo` (and `?demo&for=plumber|landlord`) example data, no backend call needed
+
+## Optional: ElevenLabs voices (switched off)
+- `GET /api/tts/available?persona=` and `POST /api/tts {text, persona}` -> MP3.
+  Only active with `ELEVENLABS_IN_CALL=1` in `.env` (adds a few seconds of delay); otherwise Gemini's own voices are used.
+
+## Notes
+- The prompt and tools are locked into the token (tested 27 Nov): config sent from the browser is ignored.
+  To change the prompt, edit `backend/prompts/system_prompt.md` (personas: `prompts/personas.json`); new tokens use it at once.
+- The AI speaks again after each tool response, so the browser must always answer tool calls.
 - Stored data lives in `backend/data/` and is not in git.
-
-## How the AI's tool calls map to our endpoints (A: your job on the call screen)
-Use `function_declarations` from `GET /config` as the tools in the Live session config.
-When the model sends a tool call, call our endpoint, then send a tool response back to the model (empty success is fine) so it continues.
-
-| Tool call from the AI | Our endpoint | Note |
-|---|---|---|
-| `log_finding(what, where, confidence)` | `POST /case/{id}/finding` | same fields |
-| `capture_keyframe(caption)` | `POST /case/{id}/keyframe` | the browser adds `image_base64` = the current camera frame as JPEG |
-| `set_status(status)` | `POST /case/{id}/status` | the AI's suggestion only |
-| `escalate_safety(reason)` | `POST /case/{id}/safety` | AND show the emergency screen, stop the repair guidance |
-
-Not an AI tool, but needed:
-- At the end of the call, show buttons "Solved / Not solved / Not sure" -> `POST /case/{id}/decision`. That tap is the final status.
-- Then `POST /case/{id}/summary` and show the report page from `GET /case/{id}/report`.
-
-## IMPORTANT (tested 27 Nov): prompt and tools are locked into the token
-- `POST /token` already contains the system prompt and the 4 tools. The browser only connects with `token` + `model` from that answer.
-- Do NOT rely on sending system_instruction or tools from the browser: in our test they were ignored when the token had a locked config.
-- You still must handle tool calls: call our endpoint, then send a tool response back ("ok"), and KEEP listening - the AI speaks after the tool response.
-- Tested with `backend/live_test_tools.py`: socket case -> `escalate_safety` was called.
-- To change the prompt: edit `backend/prompts/system_prompt.md`; new tokens use it automatically.
+- Older routes still exist for the test scripts: `GET /config`, `POST /token`, `POST /case`, `POST /case/{id}/finding|keyframe|status|safety|user_action|decision|summary`.
